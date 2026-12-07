@@ -75,3 +75,48 @@ body.over #app canvas{filter:grayscale(.8) brightness(.72)}
 #clear.lost h1{text-shadow:0 0 18px rgba(120,150,255,.8),0 2px 0 #1a1a40}
 #clear.lost .kuji{background:#e9ecf5;color:#2a3050;border-color:#4a5a8a;box-shadow:0 0 30px rgba(140,160,255,.45)}
 #album .empty{grid-column:1/-1;font-size:13px;color:#ddd;background:rgba(0,0,0,.45);border-radius:8px;padding:10px;margin:0}
+/* ---- 言語・英語表示 ---- */
+#pads button i{font-style:normal}
+.langs{position:absolute;top:14px;left:14px;display:flex;gap:6px}
+.langs button{font-family:inherit;font-size:13px;color:#ddd;background:rgba(10,10,20,.45);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px 12px;cursor:pointer}
+.langs button.on{color:#fff;border-color:#ffcf6b;background:rgba(210,58,74,.55)}
+body.en .ja-only,body:not(.en) .en-only{display:none}
+body.en h1{letter-spacing:.04em}
+body.en h1 small{letter-spacing:.12em}
+body.en .kuji{writing-mode:horizontal-tb;font-size:26px;letter-spacing:.04em;min-height:0;padding:16px 26px}
+body.en .btn{letter-spacing:.05em}
+/* ---- タイトル下部（プライバシーポリシー・バージョン） ---- */
+.legal{font-size:12px;color:#bbb;margin:4px 0 0}
+.legal a{color:#cfc6ff}
+#buildInfo{margin-left:8px;color:#888}
+/* アプリのバナー広告の高さぶん、画面の下に余白を取る */
+#title,#howto,#clear,#pause{padding-bottom:calc(24px + var(--banner-h, 0px))}
+/* ---- 遊び方（画面内） ---- */
+.screen.howto{display:block;text-align:left;background:linear-gradient(#2a2040,#120e1e);touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.howto main{max-width:640px;margin:0 auto;padding:12px 4px 30px;line-height:1.85}
+.howto h1{text-align:center;margin-bottom:18px;font-size:clamp(28px,7vw,44px)}
+.howto h2{font-size:20px;margin:28px 0 10px;padding-left:10px;border-left:4px solid #d23a4a;color:#ffe3c8}
+.howto p,.howto li{font-size:15px}
+.howto ul{padding-left:1.4em}
+.howto .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;background:rgba(0,0,0,.35);border-radius:10px;padding:12px 16px}
+.howto .keys b{color:#ffcf6b;white-space:nowrap}
+.howto table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.howto td,.howto th{border-bottom:1px solid rgba(255,255,255,.15);padding:6px 4px;text-align:left}
+.howto th{color:#ffcf6b;font-weight:normal}
+.howto .note{font-size:13px;color:#cfc6ff}
+.howto .back{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:30px}
+/* ---- ポーズ ---- */
+#pauseBtn{position:fixed;right:10px;top:108px;z-index:8;font-family:sans-serif;font-size:14px;color:#fff;background:rgba(10,10,20,.45);border:1px solid rgba(255,255,255,.5);border-radius:16px;padding:5px 14px;cursor:pointer}
+#pause{z-index:9;background:rgba(8,6,18,.72)}
+/* ---- シェア ---- */
+.btn.share{margin-top:6px;font-size:16px;padding:10px 30px;background:linear-gradient(#3a7bd5,#1d4c96);border-color:#bfe3ff;box-shadow:0 4px 0 #0e2a55,0 0 18px rgba(120,180,255,.45)}
+/* ---- リワード広告の提案（ゲームオーバー時） ---- */
+#reward{position:fixed;left:50%;bottom:calc(11vh + 70px);transform:translateX(-50%);z-index:9;width:min(92vw,380px);text-align:center;background:rgba(14,12,30,.9);border:2px solid #ffcf6b;border-radius:16px;padding:12px 14px 10px;box-shadow:0 0 30px rgba(0,0,0,.6);animation:goIn .4s}
+#reward p{margin:0 0 4px;font-size:15px}
+#reward .btns{flex-direction:row;justify-content:center;margin-top:8px}
+#reward .btn{font-size:15px;padding:9px 16px;letter-spacing:.05em}
+#reward .btn.sub{font-size:13px;padding:8px 14px}
+#reward .rbar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;margin-top:10px;overflow:hidden}
+#reward .rbar i{display:block;height:100%;background:#ffcf6b;width:100%}
+.howto main{padding-top:46px}
+body.en .go-label{letter-spacing:.12em}

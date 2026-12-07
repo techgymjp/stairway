@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ホーム画面のアプリ名（日本語以外の端末。日本語は values-ja） -->
+    <string name="app_name">Stairway of Fate</string>
+    <string name="title_activity_main">Stairway of Fate</string>
+    <string name="package_name">jp.techgym.stairway</string>
+    <string name="custom_url_scheme">jp.techgym.stairway</string>
+    <!-- Google AdMob のアプリ ID。AdMob でアプリを登録したら差し替える
+         （いまは Google 公式のサンプル用 ID。テスト広告しか出ない） -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

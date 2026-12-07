@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>運命の階段　須賀神社の奇跡</title>
 <meta name="description" content="四谷・須賀神社の男坂を3Dで再現。石段ですれ違う運命の人と、恋を成就させよう。">
 <link rel="stylesheet" href="style.css">
@@ -21,7 +21,8 @@
   </div>
   <div id="mission"></div>
 </div>
-<button id="mute" aria-label="音のオン・オフ">♪ ON</button>
+<button id="mute" data-i18n-aria="mute.label" aria-label="音のオン・オフ">♪ ON</button>
+<button id="pauseBtn" class="hidden" aria-label="Pause">Ⅱ</button>
 <div id="toast"></div>
 <div id="flash"></div>
 <div id="gameover" class="hidden">
@@ -33,30 +34,167 @@
 
 <div id="pads" class="hidden">
   <div class="col">
-    <button id="bUp"><span>▲</span>上る</button>
-    <button id="bDown"><span>▼</span>下る</button>
+    <button id="bUp"><span>▲</span><i data-i18n="pad.up">上る</i></button>
+    <button id="bDown"><span>▼</span><i data-i18n="pad.down">下る</i></button>
   </div>
-  <button id="bAct"><span>●</span><b id="actLabel">アクション</b></button>
+  <button id="bAct"><span>●</span><b id="actLabel" data-i18n="pad.act">アクション</b></button>
 </div>
 
 <div id="title" class="screen">
-  <h1>運命の階段<small>須賀神社の奇跡</small></h1>
-  <p>四谷・須賀神社の男坂。<br>この石段のどこかで、運命の人とすれ違う――</p>
+  <div class="langs"><button data-lang="ja">日本語</button><button data-lang="en">English</button></div>
+  <h1 data-i18n-html="title.h1">運命の階段<small>須賀神社の奇跡</small></h1>
+  <p data-i18n-html="title.lead">四谷・須賀神社の男坂。<br>この石段のどこかで、運命の人とすれ違う――</p>
   <div class="btns">
-    <button class="btn" id="start">石段へ</button>
-    <a class="btn sub" href="howto.html" style="text-decoration:none">遊び方</a>
+    <button class="btn" id="start" data-i18n="title.start">石段へ</button>
+    <button class="btn sub" id="howtoBtn" data-i18n="title.howto">遊び方</button>
   </div>
   <p class="stat" id="best"></p>
-  <button class="btn sub" id="albumBtn">縁帳（運命の人 図鑑）</button>
+  <button class="btn sub" id="albumBtn" data-i18n="title.album">縁帳（運命の人 図鑑）</button>
   <div id="albumWrap" class="hidden"><div id="album"></div></div>
-  <p class="credit">地形・建物：国土地理院 標高タイル／国土交通省 PLATEAU</p>
+  <p class="credit" data-i18n="title.credit">地形・建物：国土地理院 標高タイル／国土交通省 PLATEAU</p>
+  <p class="legal">
+    <a href="https://techgym.jp/privacy-policy/" data-i18n-href="url.privacy" data-i18n="legal.privacy" target="_blank" rel="noopener">プライバシーポリシー</a>
+    <span id="adPrivacy" class="hidden">｜<a href="#" id="adPrivacyLink" data-i18n="legal.adSettings">広告の設定</a></span>
+    <span id="buildInfo"></span>
+  </p>
+</div>
+
+<div id="howto" class="screen howto hidden">
+  <main>
+    <div class="ja-only">
+      <h1>遊び方<small>運命の階段　須賀神社の奇跡</small></h1>
+
+      <h2>舞台</h2>
+      <p>東京・四谷、須賀神社の<b>男坂</b>。赤い手すりの石段を、たくさんの人が上り下りしています。その中に一人だけ、あなたの<b>運命の人</b>がいます。</p>
+
+      <h2>操作</h2>
+      <div class="keys">
+        <b>▲ 上る</b><span>石段を一段上る（長押しで連続）</span>
+        <b>▼ 下る</b><span>石段を一段下りる（長押しで連続）</span>
+        <b>● アクション</b><span>声をかける・合図する・拾う など</span>
+        <b>Ⅱ</b><span>ポーズ</span>
+        <b>キーボード</b><span>↑↓ または W S で移動、スペースでアクション、Esc でポーズ</span>
+      </div>
+
+      <h2>ゲームの流れ</h2>
+      <ul>
+        <li><b>おみくじ</b>：最初に引くおみくじが良いほど、運命の人の手がかり（来る方向・目印・攻略のヒント）が多く書かれています。</li>
+        <li><b>探す</b>：石段を行き来して、運命の人とすれ違いましょう。通りすがりの人とすれ違っても何も起きません。</li>
+        <li><b>気づく</b>：運命の人とすれ違った瞬間だけ、カメラのアングルが変わり、時間がゆっくり流れます。</li>
+        <li><b>アプローチ</b>：そこから制限時間内に、彼女の心に届く「ボタン捌き」をしましょう。ヒントの台詞が手がかりです。</li>
+        <li><b>結末</b>：成功すれば恋愛成就。失敗すると画面が色を失い、ハートが割れて<b>「GAME OVER」</b>と理由（時間切れ／ハートが尽きた／見失った）が出ます。彼女の後ろ姿を見送った後、結果画面に「次はこうしてみよう」と攻略法が表示されます。</li>
+      </ul>
+      <p class="note">1ゲームで出会える運命の人は一人。誰が現れるかは毎回ランダムです。結果画面の「結果をシェア」で友だちに結果を送れます。</p>
+
+      <h2>時間帯</h2>
+      <p>景色は遊んでいる時刻（端末の時計）に合わせて変わります。<b>朝</b>（5〜10時）はやわらかな朝日、<b>昼</b>（10〜16時）は青空、<b>夕方</b>（16〜19時）は夕焼け、<b>夜</b>（19〜5時）は提灯と街の窓の明かりが灯ります。太陽は東から昇って西へ沈み、男坂への日の差し方も時刻どおりです。</p>
+
+      <h2>カメラ</h2>
+      <ul>
+        <li>上る時：主人公の後ろから、石段の上を見上げるアングル</li>
+        <li>下る時：石段の上から、下を見下ろすアングル</li>
+        <li>運命の人とすれ違う時：主人公の向こうを彼女が通るアングル</li>
+      </ul>
+
+      <h2>好感度ハートと制限時間</h2>
+      <p>すれ違った後、画面上部に<b>♥（好感度ハート）</b>と<b>残り時間</b>が表示されます。</p>
+      <ul>
+        <li>彼女の近く（5段以内）で、的外れなアクションをするとハートが1つ減ります。</li>
+        <li>ハートが0になると、彼女は戸惑って去ってしまいます。▲▼の移動ではハートは減りません。</li>
+        <li>ハートの数と制限時間は彼女によって違います。ハートが1つしかない子は一発勝負です。</li>
+        <li>ハートが減ると画面のふちが赤く光ります。残り5秒になると時間が赤く点滅し、最後のハートは脈打って知らせます。</li>
+      </ul>
+
+      <h2>彼女たちの歩き方</h2>
+      <p>すれ違った後の歩き方にも個性があります。動きをよく見て、タイミングを合わせましょう。</p>
+      <table>
+        <tr><th>歩き方</th><th>特徴</th></tr>
+        <tr><td>まっすぐ歩く</td><td>一定のペースで歩き続ける</td></tr>
+        <tr><td>ときどき立ち止まる</td><td>何段か歩くごとに、少し立ち止まる</td></tr>
+        <tr><td>ときどき走り出す</td><td>急に駆け足になる。見失わないように</td></tr>
+        <tr><td>行ったり来たりする</td><td>数段進んでは、少し戻る</td></tr>
+      </table>
+
+      <h2>縁帳（図鑑）</h2>
+      <p>結ばれた（恋愛成就した）運命の人だけが「縁帳」に載り、ヒントの台詞・歩き方・ハート数・制限時間・攻略法を確認できます。出会っただけ・失恋した子は載りません。全10人との縁結びを目指しましょう。運だけでなく、攻略法を覚えるほど成就しやすくなります。</p>
+
+      <h2>出典</h2>
+      <p>地形・建物・道路は 国土地理院 標高タイル（数値標高モデル 5mメッシュ）と、国土交通省 Project PLATEAU 3D都市モデル（新宿区・千代田区・港区）をもとに再現しています。石段や提灯などの細部は写真をもとにしています。BGM・効果音はゲーム内で合成しています。</p>
+    </div>
+
+    <div class="en-only">
+      <h1>How to Play<small>Stairway of Fate: Miracle at Suga Shrine</small></h1>
+
+      <h2>The Setting</h2>
+      <p>The <b>Otokozaka</b> stone stairs of Suga Shrine in Yotsuya, Tokyo. Many people go up and down the steps with their red handrails — and just one of them is <b>your destined love</b>.</p>
+
+      <h2>Controls</h2>
+      <div class="keys">
+        <b>▲ Up</b><span>Climb one step (hold to keep going)</span>
+        <b>▼ Down</b><span>Go down one step (hold to keep going)</span>
+        <b>● Action</b><span>Call out, give a sign, pick something up, etc.</span>
+        <b>Ⅱ</b><span>Pause</span>
+        <b>Keyboard</b><span>↑↓ or W S to move, Space for Action, Esc to pause</span>
+      </div>
+
+      <h2>How a Game Goes</h2>
+      <ul>
+        <li><b>Fortune</b>: The better the fortune slip you draw at the start, the more clues it gives about your destined love (which way she comes from, what she looks like, how to win her heart).</li>
+        <li><b>Search</b>: Walk up and down the stairs and pass by your destined love. Nothing happens when you pass other people.</li>
+        <li><b>Notice</b>: Only when you pass your destined love does the camera angle change and time slow down.</li>
+        <li><b>Approach</b>: Then, before time runs out, use the buttons in the way that reaches her heart. Her words are your hint.</li>
+        <li><b>Ending</b>: Succeed and your love is fulfilled. Fail and the screen loses its color, a heart breaks, and <b>"GAME OVER"</b> appears with the reason (time up / out of hearts / lost sight of her). After you watch her walk away, the result screen shows what to try next time.</li>
+      </ul>
+      <p class="note">You meet one destined love per game, chosen at random each time. Use "Share Result" on the result screen to send your result to friends.</p>
+
+      <h2>Time of Day</h2>
+      <p>The scenery follows the time on your device: soft sunlight in the <b>morning</b> (5–10), blue sky during the <b>day</b> (10–16), a sunset in the <b>evening</b> (16–19), and lanterns and city windows lit up at <b>night</b> (19–5). The sun rises in the east and sets in the west, lighting the stairs just as it does at that hour.</p>
+
+      <h2>Camera</h2>
+      <ul>
+        <li>Going up: from behind the hero, looking up the stairs</li>
+        <li>Going down: from above, looking down the stairs</li>
+        <li>Passing your destined love: she passes on the far side of the hero</li>
+      </ul>
+
+      <h2>Hearts and Time Limit</h2>
+      <p>After you pass her, <b>♥ (hearts)</b> and the <b>time left</b> appear at the top of the screen.</p>
+      <ul>
+        <li>A wrong Action near her (within 5 steps) costs one heart.</li>
+        <li>When the hearts run out, she gets confused and leaves. Moving with ▲▼ never costs hearts.</li>
+        <li>Each girl has her own number of hearts and time limit. With only one heart, you get one chance.</li>
+        <li>When you lose a heart the screen edges flash red. With 5 seconds left the timer blinks red, and the last heart pulses.</li>
+      </ul>
+
+      <h2>How They Walk</h2>
+      <p>After you pass, each girl walks in her own way. Watch closely and match your timing.</p>
+      <table>
+        <tr><th>Walk</th><th>What she does</th></tr>
+        <tr><td>Walks steadily</td><td>Keeps walking at the same pace</td></tr>
+        <tr><td>Stops now and then</td><td>Stops for a moment every few steps</td></tr>
+        <tr><td>Breaks into a run</td><td>Suddenly starts running — don't lose her</td></tr>
+        <tr><td>Walks back and forth</td><td>Goes a few steps, then comes back a little</td></tr>
+      </table>
+
+      <h2>Book of Fate (Collection)</h2>
+      <p>Only the destined loves whose hearts you have won appear in the Book of Fate, with their words, walk, hearts, time limit and how to win them. Girls you only met or lost do not appear. Aim to find all 10! The more strategies you learn, the easier it gets.</p>
+
+      <h2>Sources</h2>
+      <p>Terrain, buildings and roads are based on GSI elevation tiles (5 m DEM) and the MLIT Project PLATEAU 3D city models (Shinjuku, Chiyoda and Minato wards). Details such as the stairs and lanterns are based on photos. Music and sound effects are synthesized in the game.</p>
+    </div>
+
+    <div class="back">
+      <button class="btn" id="howtoPlay" data-i18n="howto.play">石段へ</button>
+      <button class="btn sub" id="howtoBack" data-i18n="howto.back">タイトルへ</button>
+    </div>
+  </main>
 </div>
 
 <div id="kujiScreen" class="screen hidden">
-  <h1 style="font-size:26px">今日のおみくじ</h1>
+  <h1 style="font-size:26px" data-i18n="kuji.h1">今日のおみくじ</h1>
   <div class="kuji" id="kujiK">吉</div>
   <div class="kujilines" id="kujiLines"></div>
-  <button class="btn" id="kujiGo">石段へ</button>
+  <button class="btn" id="kujiGo" data-i18n="kuji.go">石段へ</button>
 </div>
 
 <div id="clear" class="screen hidden">
@@ -65,13 +203,33 @@
   <p id="clearmsg"></p>
   <div class="kuji" id="kuji">大吉</div>
   <p class="kujitext" id="kujitext"></p>
+  <button class="btn share" id="share" data-i18n="clear.share">結果をシェア</button>
   <div class="btns">
-    <button class="btn" id="retry">もう一度</button>
-    <button class="btn sub" id="totitle">タイトルへ</button>
+    <button class="btn" id="retry" data-i18n="clear.retry">もう一度</button>
+    <button class="btn sub" id="totitle" data-i18n="clear.title">タイトルへ</button>
   </div>
 </div>
 
-<div id="loading">読み込み中…</div>
+<div id="pause" class="screen hidden">
+  <h1 style="font-size:30px" data-i18n="pause.h1">ポーズ</h1>
+  <div class="btns col">
+    <button class="btn" id="resume" data-i18n="pause.resume">再開</button>
+    <button class="btn sub" id="pauseTitle" data-i18n="pause.title">タイトルへ</button>
+  </div>
+</div>
+
+<div id="reward" class="hidden">
+  <p id="rewardText"></p>
+  <div class="btns">
+    <button class="btn" id="rewardWatch" data-i18n="reward.watch">▶ 広告を見てやり直す</button>
+    <button class="btn sub" id="rewardSkip" data-i18n="reward.skip">やめる</button>
+  </div>
+  <div class="rbar"><i id="rewardBar"></i></div>
+</div>
+
+<div id="loading" data-i18n="loading">読み込み中…</div>
+<script src="build-info.js"></script>
+<script src="ads-config.js"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

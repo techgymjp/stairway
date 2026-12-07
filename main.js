@@ -3,9 +3,17 @@
 import * as THREE from 'three';
 import { Sky } from './lib/Sky.js';
 import { makePerson, animPerson, setExpression, setCelLight } from './chars.js';
-import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx } from './audio.js';
+import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx, suspendAudio, resumeAudio } from './audio.js';
+import { t, fd, lang, applyI18n, setLang } from './i18n.js';
+import { Ads } from './ads.js';
 
 const $ = id => document.getElementById(id);
+// Android / iOS アプリ（Capacitor）で動いているか。Web 版では Capacitor がないので何もしない
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const plugin = name => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
+// シェアするときに添える URL（Web 版のゲーム）
+const SHARE_URL = 'https://techgymjp.github.io/stairway/';
+applyI18n();
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -733,7 +741,7 @@ let todNow = -1, envDirty = 0, lightsOn = 0;
 // プレイしている時刻（端末の時計）。?hour=18.5 のように指定して試せる
 const HOUR_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('hour'));
 function clockHour() { if (!isNaN(HOUR_OVERRIDE)) return HOUR_OVERRIDE; const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
-function timeLabel(h) { return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕方' : '夜'; }
+function timeLabel(h) { return t(h >= 5 && h < 10 ? 'tod.morning' : h >= 10 && h < 16 ? 'tod.day' : h >= 16 && h < 19 ? 'tod.evening' : 'tod.night'); }
 // 時刻 → 太陽の高度・方位（東京のおおよその動き：6時に東から昇り、18時に西へ沈む）
 function sunAt(h) {
   const day = (h - 6) / 12;
@@ -855,7 +863,6 @@ const FATED = [
     hint: '「楽しい人が好き。上って、下りて、また上って。」', how: '彼女から2段以内で ▲ ▼ ▲ と踏み、続けてアクション。' },
 ];
 
-const MOVE_LABEL = { normal: 'まっすぐ歩く', pause: 'ときどき立ち止まる', run: 'ときどき走り出す', pace: '行ったり来たりする' };
 function makeAgent(look, fated = false) {
   const p = lookToPerson(look);
   scene.add(p.root);
@@ -892,41 +899,41 @@ function album() { try { return JSON.parse(localStorage.getItem('stairway3d_albu
 function saveAlbum(id, ok) { const a = album(); a[id] = a[id] === 'love' ? 'love' : (ok ? 'love' : 'met'); localStorage.setItem('stairway3d_album', JSON.stringify(a)); }
 function showBest() {
   const a = album(); const n = Object.values(a).filter(v => v === 'love').length;
-  $('best').textContent = `結ばれた運命の人：${n} / ${FATED.length}`;
+  $('best').textContent = t('title.best', { n, total: FATED.length });
   renderAlbum();
 }
 function renderAlbum() { // 縁帳：結ばれた（落とした）運命の人だけを載せる
   const a = album(), won = FATED.filter(f => a[f.id] === 'love');
   $('album').innerHTML = won.length
-    ? won.map(f => `<div class="card love"><b>${f.name}</b><span>♥ 成就</span><small>${f.hint}</small><small class="trait">${MOVE_LABEL[f.move]}／♥${f.hearts}／${f.time}秒</small><small class="how">攻略：${f.how}</small></div>`).join('')
-    : '<p class="empty">まだ誰とも結ばれていません。<br>石段で運命の人と結ばれると、ここに載ります。</p>';
+    ? won.map(f => `<div class="card love"><b>${fd(f, 'name')}</b><span>${t('album.love')}</span><small>${fd(f, 'hint')}</small><small class="trait">${t('album.trait', { move: t('move.' + f.move), hearts: f.hearts, time: f.time })}</small><small class="how">${t('album.how', { how: fd(f, 'how') })}</small></div>`).join('')
+    : `<p class="empty">${t('album.empty')}</p>`;
 }
 
 function toast(msg, ms = 1500) { const t = $('toast'); t.innerHTML = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, ms); }
 function subtitle(msg, ms = 3200) { const t = $('subtitle'); t.innerHTML = msg; t.style.opacity = 1; clearTimeout(subtitle.h); subtitle.h = setTimeout(() => t.style.opacity = 0, ms); }
 function hud() {
   if (G.phase === 'search') {
-    $('who').textContent = '運命の人を探して';
+    $('who').textContent = t('hud.search');
     $('timer').textContent = ''; $('timer').classList.remove('warn'); $('hearts').classList.remove('last');
     $('hearts').textContent = '';
-    $('mission').textContent = '石段を行き交う人の中に、運命の人がいる。';
+    $('mission').textContent = t('hud.searchMission');
   } else if (G.phase === 'approach') {
-    $('who').textContent = fatedDef.name;
-    $('timer').textContent = `残り ${Math.max(0, Math.ceil(G.left))}秒`;
+    $('who').textContent = fd(fatedDef, 'name');
+    $('timer').textContent = t('hud.left', { s: Math.max(0, Math.ceil(G.left)) });
     $('timer').classList.toggle('warn', G.left <= 5);
     $('hearts').classList.toggle('last', G.heart === 1);
     $('hearts').textContent = '♥'.repeat(G.heart) + '♡'.repeat(G.maxHeart - G.heart);
-    $('mission').innerHTML = fatedDef.hint + (G.progress ? `　<b>${G.progress}</b>` : '');
+    $('mission').innerHTML = fd(fatedDef, 'hint') + (G.progress ? `　<b>${G.progress}</b>` : '');
   }
 }
 
 /* ---------- おみくじ（運試し） ---------- */
 const KUJI = [
-  { k: '大吉', look: true, dir: true, hint: true },
-  { k: '中吉', look: true, dir: true, hint: false },
-  { k: '小吉', look: true, dir: false, hint: false },
-  { k: '吉', look: false, dir: true, hint: false },
-  { k: '末吉', look: false, dir: false, hint: false },
+  { n: 0, look: true, dir: true, hint: true },
+  { n: 1, look: true, dir: true, hint: false },
+  { n: 2, look: true, dir: false, hint: false },
+  { n: 3, look: false, dir: true, hint: false },
+  { n: 4, look: false, dir: false, hint: false },
 ];
 function drawKuji() {
   const r = Math.random();
@@ -937,9 +944,19 @@ function clearAgents() {
   npcs.forEach(removeAgent); npcs = [];
   if (fated) removeAgent(fated); fated = null;
 }
-function startGame() {
-  $('gameover').classList.add('hidden'); document.body.classList.remove('over'); G.lastTick = 0; G.loseCause = null;
-  audio();
+// 1 ゲームの配置（運命の人・おみくじ・通りすがりの人）は乱数の種から作る。
+// リワード広告で「やり直す」ときは同じ種を使い、まったく同じ場面からやり直す
+function seededRandom(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+function startGame(retry = false) {
+  if (!retry) { G.seedStart = (Math.random() * 2 ** 31) | 0; G.retries = 0; }
+  audio(); // 音の初期化は乱数を使うので、種を入れる前に済ませる
+  const rnd = Math.random; Math.random = seededRandom(G.seedStart);
+  try { setupGame(retry); } finally { Math.random = rnd; }
+  syncBanner();
+}
+function setupGame(retry) {
+  $('gameover').classList.add('hidden'); document.body.classList.remove('over'); G.lastTick = 0; G.loseCause = null; G.offered = false; G.shareText = '';
+  hideReward(); setPaused(false);
   clearAgents();
   const fi = (Math.random() * FATED.length) | 0;
   fatedDef = FATED[fi];
@@ -964,32 +981,34 @@ function startGame() {
   $('bars').classList.remove('on');
   // おみくじ表示
   const lines = [];
-  if (kuji.dir) lines.push(`待ち人　${G.fromTop ? '上より' : '下より'}来たる`);
-  if (kuji.look) lines.push(`目印　${fatedDef.clue}`);
-  if (kuji.hint) lines.push(`縁　${fatedDef.how}`);
-  if (!lines.length) lines.push('待ち人　来たる。ただし、しるしは無し。');
-  $('kujiK').textContent = kuji.k;
+  if (kuji.dir) lines.push(t('kuji.dir', { d: t(G.fromTop ? 'kuji.top' : 'kuji.bottom') }));
+  if (kuji.look) lines.push(t('kuji.look', { v: fd(fatedDef, 'clue') }));
+  if (kuji.hint) lines.push(t('kuji.hint', { v: fd(fatedDef, 'how') }));
+  if (!lines.length) lines.push(t('kuji.none'));
+  $('kujiK').textContent = t('kuji.' + kuji.n);
   $('kujiLines').innerHTML = lines.map(l => `<p>${l}</p>`).join('');
+  if (retry) { beginWalk(); return; } // やり直しはおみくじを飛ばしてすぐ石段へ
   $('kujiScreen').classList.remove('hidden');
   sfx.kuji();
 }
 function beginWalk() {
   $('kujiScreen').classList.add('hidden');
-  ['hud', 'pads'].forEach(id => $(id).classList.remove('hidden'));
-  G.mode = 'play';
-  hud(); const hh = clockHour(); toast(`須賀神社　男坂<br><small>${timeLabel(hh)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
+  ['hud', 'pads', 'pauseBtn'].forEach(id => $(id).classList.remove('hidden'));
+  G.mode = 'play'; syncBanner();
+  hud(); const hh = clockHour(); toast(`${t('toast.place')}<br><small>${timeLabel(hh)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
 }
 function toTitle() {
   G.mode = 'title'; $('gameover').classList.add('hidden'); document.body.classList.remove('over');
-  ['hud', 'pads', 'clear', 'kujiScreen'].forEach(id => $(id).classList.add('hidden'));
+  ['hud', 'pads', 'pauseBtn', 'clear', 'kujiScreen'].forEach(id => $(id).classList.add('hidden'));
+  hideReward(); setPaused(false);
   $('title').classList.remove('hidden'); $('bars').classList.remove('on');
   boy.root.visible = false; clearAgents(); dropMesh.visible = false; petals.visible = false;
-  showBest();
+  showBest(); syncBanner();
 }
 
 /* ---------- 入力 ---------- */
 function tryStep(d) {
-  if (G.mode !== 'play' || G.stepT < 1 || G.endT >= 0) return false;
+  if (G.mode !== 'play' || paused || G.stepT < 1 || G.endT >= 0) return false;
   const n = G.idx + d;
   if (n < 0 || n > BOY_MAX) return false;
   G.prev = G.idx; G.idx = n; G.stepT = 0; G.stillT = 0;
@@ -999,6 +1018,7 @@ function tryStep(d) {
   return true;
 }
 function action() {
+  if (paused) return;
   if (G.mode === 'kuji') { beginWalk(); return; }
   if (G.mode !== 'play' || G.endT >= 0) return;
   audio(); sfx.act();
@@ -1018,15 +1038,107 @@ addEventListener('keydown', e => {
   const k = e.key;
   if (['ArrowUp', 'w', 'W'].includes(k)) { if (!held.up) { held.up = true; audio(); tryStep(1); } e.preventDefault(); }
   else if (['ArrowDown', 's', 'S'].includes(k)) { if (!held.down) { held.down = true; audio(); tryStep(-1); } e.preventDefault(); }
-  else if ([' ', 'j', 'J', 'Enter'].includes(k)) { if (e.repeat) return; if (G.mode === 'title' && k === 'Enter') startGame(); else action(); e.preventDefault(); }
+  else if ([' ', 'j', 'J', 'Enter'].includes(k)) { if (e.repeat) return; if (G.mode === 'title' && k === 'Enter') { if (!howtoOpen) withInterstitial(startGame); } else if (!paused) action(); e.preventDefault(); }
+  else if (k === 'Escape' || k === 'p' || k === 'P') { if (paused) withInterstitial(() => setPaused(false)); else setPaused(true); }
 });
 addEventListener('keyup', e => {
   if (['ArrowUp', 'w', 'W'].includes(e.key)) held.up = false;
   if (['ArrowDown', 's', 'S'].includes(e.key)) held.down = false;
 });
-$('start').onclick = startGame; $('retry').onclick = startGame; $('totitle').onclick = toTitle;
 $('kujiGo').onclick = beginWalk;
 $('albumBtn').onclick = () => $('albumWrap').classList.toggle('hidden');
+
+/* ---------- 画面の移動と広告（広告はアプリのみ。Web 版では何も出ない） ----------
+   バナー：タイトル・遊び方・ポーズ・結果画面だけ（プレイ中は操作ボタンと重なるので出さない）
+   全画面広告：プレイ開始・タイトルへ戻る・ポーズからの再開・もう一度 のたびに毎回 */
+let busy = false, paused = false, howtoOpen = false;
+function syncBanner() { Ads.setBanner(!busy && (G.mode === 'title' || G.mode === 'clear' || paused)); }
+async function withInterstitial(fn) {
+  if (busy) return;
+  busy = true; syncBanner();
+  try { await Ads.showInterstitial(); } finally { busy = false; }
+  fn(); syncBanner();
+}
+function openHowto() { howtoOpen = true; $('title').classList.add('hidden'); $('howto').classList.remove('hidden'); $('howto').scrollTop = 0; syncBanner(); }
+function closeHowto() { howtoOpen = false; $('howto').classList.add('hidden'); if (location.hash === '#howto') history.replaceState(null, '', location.pathname + location.search); }
+$('start').onclick = () => withInterstitial(startGame);
+$('howtoBtn').onclick = openHowto;
+$('howtoPlay').onclick = () => withInterstitial(() => { closeHowto(); startGame(); });
+$('howtoBack').onclick = () => withInterstitial(() => { closeHowto(); toTitle(); });
+$('retry').onclick = () => withInterstitial(startGame);
+$('totitle').onclick = () => withInterstitial(toTitle);
+
+// ポーズ（Ⅱボタン・Esc・Android の戻るボタン・アプリが裏に回ったとき）
+function canPause() { return (G.mode === 'play' || G.mode === 'kuji') && !rewardOpen; }
+function setPaused(on) {
+  if (on === paused || (on && !canPause())) return;
+  paused = on; held.up = held.down = false;
+  $('pause').classList.toggle('hidden', !on);
+  syncBanner();
+}
+$('pauseBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); setPaused(true); });
+$('resume').onclick = () => withInterstitial(() => setPaused(false));
+$('pauseTitle').onclick = () => withInterstitial(() => { setPaused(false); toTitle(); });
+
+// リワード広告：失恋（ゲームオーバー）したとき、広告を最後まで見たら同じ運命の人と最初からやり直せる（1 ゲーム 3 回まで）
+const MAX_RETRY = 3, REWARD_SHOW = 6;
+let rewardOpen = false, rewardT = 0, rewardBusy = false;
+function showReward() {
+  rewardOpen = true; rewardT = 0; rewardBusy = false;
+  $('rewardText').innerHTML = t('reward.text', { n: MAX_RETRY - G.retries });
+  $('rewardWatch').disabled = false; $('rewardWatch').textContent = t('reward.watch');
+  $('rewardBar').style.width = '100%';
+  $('reward').classList.remove('hidden');
+}
+function hideReward() { rewardOpen = false; $('reward').classList.add('hidden'); }
+function updateReward(dt) {
+  if (!rewardOpen || rewardBusy) return;
+  rewardT += dt; $('rewardBar').style.width = `${Math.max(0, 1 - rewardT / REWARD_SHOW) * 100}%`;
+  if (rewardT > REWARD_SHOW) hideReward(); // 数秒で自動的に消えて、結果画面へ進む
+}
+$('rewardSkip').onclick = hideReward;
+$('rewardWatch').onclick = async () => {
+  if (!rewardOpen || rewardBusy) return;
+  rewardBusy = true; $('rewardWatch').disabled = true; $('rewardWatch').textContent = t('reward.loading');
+  const r = await Ads.showRewarded();
+  if (!rewardOpen) return;
+  if (r === 'unavailable') { $('rewardText').textContent = t('reward.fail'); setTimeout(hideReward, 1500); return; }
+  hideReward();
+  if (r === 'rewarded') { G.retries++; startGame(true); } // 最後まで見たときだけ。途中で閉じたら結果画面へ
+};
+
+// 結果をシェア（アプリは端末の共有メニュー、Web は共有シート、なければ X の投稿画面）
+$('share').onclick = async () => {
+  const text = G.shareText || t('share.title'), url = SHARE_URL;
+  const nativeShare = plugin('Share');
+  if (nativeShare) { try { await nativeShare.share({ title: t('share.title'), text, url, dialogTitle: t('share.dialog') }); } catch (e) { /* キャンセル */ } }
+  else if (navigator.share) { try { await navigator.share({ title: t('share.title'), text, url }); } catch (e) { /* キャンセル */ } }
+  else window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank', 'noopener');
+};
+
+// Android の戻るボタン：プレイ中はポーズ（ポーズ中なら再開）、遊び方はタイトルへ、タイトル・結果画面ではアプリを閉じる
+if (plugin('App')) {
+  plugin('App').addListener('backButton', () => {
+    if (busy || Ads.showing) return;
+    if (rewardOpen) hideReward();
+    else if (howtoOpen) withInterstitial(() => { closeHowto(); toTitle(); });
+    else if (G.mode === 'title' || G.mode === 'clear') plugin('App').exitApp();
+    else if (paused) withInterstitial(() => setPaused(false));
+    else setPaused(true);
+  });
+}
+// 別のアプリに切り替えたら自動でポーズして、音を止める
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { setPaused(true); suspendAudio(); } else resumeAudio();
+});
+
+// 言語の切り替え（タイトル画面）
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { setLang(b.dataset.lang); showBest(); drawMute(); }; });
+// アプリ版はタイトル画面にバージョンを出す（どのビルドが入っているか分かるように）
+if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
+// EU など同意が必要な地域では、タイトル画面から広告の同意内容を変更できるようにする
+Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').classList.remove('hidden'); });
+$('adPrivacyLink').addEventListener('click', e => { e.preventDefault(); Ads.showPrivacyOptions(); });
 
 
 /* =========================================================
@@ -1034,30 +1146,29 @@ $('albumBtn').onclick = () => $('albumWrap').classList.toggle('hidden');
    ========================================================= */
 const B = () => G.idx;
 function near(n) { return Math.abs(fated.idx - G.idx) <= n; }
-function miss(msg = '…伝わらなかったみたい') {
-  if (!near(5)) { toast('遠すぎて気づいてもらえない', 900); return; }
+function miss(msg = t('miss.default')) {
+  if (!near(5)) { toast(t('miss.far'), 900); return; }
   G.heart--; sfx.bad(); toast(msg, 1000); hud(); hurtFlash();
-  if (G.heart <= 0) lose('彼女は戸惑って、去っていった。', 'heart');
+  if (G.heart <= 0) lose(t('lose.heart'), 'heart');
 }
 function win() {
   if (G.endT >= 0) return;
   G.result = 'love'; G.endT = 0; sfx.love();
   fated.state = 'love'; $('bars').classList.add('on');
   setExpression(fated.p, 'happy'); setExpression(boy, 'happy');
-  subtitle(`${fatedDef.name}「……また、会えたね。」`, 3500);
+  subtitle(t('say.win', { name: fd(fatedDef, 'name') }), 3500);
   petals.visible = true;
   const c = boy.root.position;
   petalData.forEach(d => { d.p.set(c.x + (Math.random() - 0.5) * 6, c.y + Math.random() * 6 + 1, c.z + (Math.random() - 0.5) * 6); d.v.set((Math.random() - 0.5) * 0.4, -0.4 - Math.random() * 0.4, (Math.random() - 0.5) * 0.4); });
 }
 // ゲームオーバー：理由をはっきり表示し、彼女が去っていく後ろ姿を見送る
-const LOSE_CAUSE = { time: '時間切れ', heart: 'ハートが尽きた', gone: '見失った' };
 function lose(msg, cause = 'gone') {
   if (G.endT >= 0) return;
   G.result = 'lost'; G.endT = 0; G.lostMsg = msg; G.loseCause = cause; sfx.lost();
   subtitle(msg, 4200);
   setExpression(boy, 'sad'); setExpression(fated.p, 'sad');
   fated.state = 'leave'; fated.dir = fated.baseDir; fated.face = fated.dir; fated.t = 0;
-  $('goCause').textContent = LOSE_CAUSE[cause];
+  $('goCause').textContent = t('cause.' + cause);
   $('gameover').classList.remove('hidden');
   document.body.classList.add('over');
   $('bars').classList.add('on');
@@ -1072,11 +1183,11 @@ function onFatedStep() { // 彼女が一歩進む直前
   if (G.phase !== 'approach') return;
   if (p === 'parallel') {
     G.cnt = (G.idx === fated.idx) ? G.cnt + 1 : 0;
-    G.progress = G.cnt ? `並んで ${Math.min(G.cnt, 3)}歩` : '';
+    G.progress = G.cnt ? t('prog.parallel', { n: Math.min(G.cnt, 3) }) : '';
   }
   if (p === 'behind') {
     G.cnt = (G.idx === fated.idx - fated.baseDir && G.face === fated.baseDir) ? G.cnt + 1 : 0;
-    G.progress = G.cnt ? `うしろを ${Math.min(G.cnt, 4)}歩` : '';
+    G.progress = G.cnt ? t('prog.behind', { n: Math.min(G.cnt, 4) }) : '';
   }
   hud();
 }
@@ -1090,21 +1201,21 @@ function patternAction() {
     case 'parallel': if (G.cnt >= 3 && G.idx === f.idx) win(); else miss(); break;
     case 'still': if (f.state === 'wait' && Math.abs(G.idx - f.idx) <= 1) win(); else miss(); break;
     case 'drop':
-      if (!G.picked && dropItem !== null && G.idx === dropItem) { G.picked = true; dropMesh.visible = false; dropGlow.intensity = 0; sfx.pick(); G.progress = '落とし物を拾った'; toast('落とし物を拾った'); hud(); }
+      if (!G.picked && dropItem !== null && G.idx === dropItem) { G.picked = true; dropMesh.visible = false; dropGlow.intensity = 0; sfx.pick(); G.progress = t('prog.pick'); toast(t('prog.pick')); hud(); }
       else if (G.picked && near(1)) win(); else miss(); break;
     case 'view': if (f.state === 'gaze' && G.idx === f.idx) win(); else miss(); break;
     case 'ahead': if (G.waitedFirst && G.idx === G.endIdx && near(1)) win(); else miss(); break;
     case 'glance':
       if (f.glance > 0.5 && near(8)) {
-        if (!f.glanceCounted) { f.glanceCounted = true; G.cnt++; sfx.good(); G.progress = `目が合った ${G.cnt}/3`; hud(); if (G.cnt >= 3) win(); }
-      } else { G.cnt = 0; G.progress = ''; miss('タイミングが違ったみたい'); }
+        if (!f.glanceCounted) { f.glanceCounted = true; G.cnt++; sfx.good(); G.progress = t('prog.glance', { n: G.cnt }); hud(); if (G.cnt >= 3) win(); }
+      } else { G.cnt = 0; G.progress = ''; miss(t('miss.timing')); }
       break;
     case 'behind': if (G.cnt >= 4 && G.idx === f.idx - f.baseDir) win(); else miss(); break;
     case 'again': {
       const ahead = (G.idx - f.idx) * f.baseDir;
       if (G.face === -f.baseDir && ahead >= 0 && ahead <= 1) win(); else miss(); break;
     }
-    case 'instant': miss('もう、あの瞬間は過ぎてしまった'); break;
+    case 'instant': miss(t('miss.instant')); break;
     case 'dance': {
       const r = G.inputs.slice(-3).map(x => x.d).join(',');
       const fresh = G.inputs.length >= 3 && G.time - G.inputs[G.inputs.length - 3].t < 3;
@@ -1127,13 +1238,13 @@ function updateAgent(a, dt) {
       a.idx += a.dir; a.face = a.dir;
       if (f) moveTrait(a);
       if (!a.fated && Math.random() < 0.04) { a.state = 'pause'; a.stopT = 1.5 + Math.random() * 2; }
-      if (a.fated && f === 'view' && a.idx === G.viewIdx) { a.state = 'gaze'; a.stopT = 9; subtitle(`${fatedDef.name}は景色を眺めている`, 2000); }
+      if (a.fated && f === 'view' && a.idx === G.viewIdx) { a.state = 'gaze'; a.stopT = 9; subtitle(t('say.view', { name: fd(fatedDef, 'name') }), 2000); }
       if (a.fated && f === 'ahead' && a.idx === G.endIdx) { a.state = 'pause'; a.stopT = 2.0; }
     }
     if (f && a.move === 'run') { // 走り出す：6秒周期のうち2秒は駆け足
       a.mClock += dt; const running = (a.mClock % 6) < 2;
       a.curCad = running ? 0.26 : a.cad;
-      if (running && !a.wasRunning) subtitle(`${fatedDef.name}が駆け出した！`, 1200);
+      if (running && !a.wasRunning) subtitle(t('say.run', { name: fd(fatedDef, 'name') }), 1200);
       a.wasRunning = running;
     }
   } else if (a.state === 'pause' || a.state === 'gaze') {
@@ -1144,7 +1255,7 @@ function updateAgent(a, dt) {
     if (a.t >= 0.5) {
       a.t = 0;
       const d = Math.sign(G.idx - a.idx);
-      if (Math.abs(G.idx - a.idx) <= 0) { a.state = 'wait'; a.stopT = 6; subtitle(`${fatedDef.name}「……あの、」`, 2000); }
+      if (Math.abs(G.idx - a.idx) <= 0) { a.state = 'wait'; a.stopT = 6; subtitle(t('say.wait', { name: fd(fatedDef, 'name') }), 2000); }
       else { a.idx += d; a.face = d; }
     }
   } else if (a.state === 'wait') {
@@ -1239,7 +1350,7 @@ function updatePlay(rdt) {
       if ((rel > 0 ? 1 : -1) === fated.dir * -1 || Math.abs(rel) < 1.2) {
         G.passing = true; G.passT = 0; G.camCut = true; G.passDir = G.dir;
         $('bars').classList.add('on'); sfx.fate(); saveAlbum(fatedDef.id, false);
-        subtitle('――この人だ。', 2400);
+        subtitle(t('say.fate'), 2400);
       }
     }
     if (G.passing) {
@@ -1253,8 +1364,8 @@ function updatePlay(rdt) {
     if (G.phase === 'approach' && G.endT < 0) {
       G.left -= rdt;
       approachUpdate(dt);
-      if (G.left <= 0) lose(`${fatedDef.name}の姿は、人混みに消えた。`, 'time');
-      if (fated.idx < -9 || fated.idx > TOTAL + 9) lose(`${fatedDef.name}は行ってしまった。`, 'gone');
+      if (G.left <= 0) lose(t('lose.time', { name: fd(fatedDef, 'name') }), 'time');
+      if (fated.idx < -9 || fated.idx > TOTAL + 9) lose(t('lose.gone', { name: fd(fatedDef, 'name') }), 'gone');
       // 残り5秒からカウントダウン
       const sec = Math.ceil(G.left); if (G.left > 0 && sec <= 5 && sec !== G.lastTick) { G.lastTick = sec; sfx.tick(); }
       hud();
@@ -1270,14 +1381,17 @@ function updatePlay(rdt) {
   if (G.endT >= 0) {
     G.endT += rdt; G.timeScale = G.result === 'love' ? 0.6 : 1;
     if (G.result === 'love') updatePetals(rdt);
-    if (G.endT > (G.result === 'love' ? 5 : 5.5)) finish();
+    // 失恋したら、後ろ姿を少し見届けてから「広告を見てやり直す？」を出す（アプリのみ）
+    if (G.result === 'lost' && !G.offered && G.endT > 3 && Ads.rewardAvailable && G.retries < MAX_RETRY) { G.offered = true; showReward(); }
+    updateReward(rdt);
+    if (G.endT > (G.result === 'love' ? 5 : 5.5) && !rewardOpen) finish();
   }
 }
 function startApproach() {
   G.phase = 'approach'; G.left = fatedDef.time; G.heart = G.maxHeart = fatedDef.hearts; G.cnt = 0; G.progress = ''; G.stillT = 0;
   const p = fatedDef.pattern, f = fated;
   f.baseDir = f.dir; f.move = fatedDef.move; f.mClock = 0; f.paceN = 0; f.stepN = 0;
-  subtitle(`${fatedDef.name}　${fatedDef.hint}`, 4200);
+  subtitle(t('say.hint', { name: fd(fatedDef, 'name'), hint: fd(fatedDef, 'hint') }), 4200);
   if (p === 'drop') { dropItem = clamp(f.idx, 1, TOTAL); const q = posAt(dropItem, f.lane); dropMesh.position.set(q.x + 0.4, q.y + 0.02, q.z); dropMesh.visible = true; dropGlow.position.set(q.x, q.y + 0.3, q.z); }
   if (p === 'view') G.viewIdx = f.dir < 0 ? (f.idx > N1 ? N1 : 0) : (f.idx < N1 ? N1 : TOTAL);
   if (p === 'ahead') { G.endIdx = f.dir < 0 ? 0 : TOTAL; G.waitedFirst = false; }
@@ -1289,12 +1403,12 @@ function startApproach() {
 function approachUpdate(dt) {
   const p = fatedDef.pattern, f = fated;
   if (p === 'still') {
-    if (f.state === 'walk' && G.stillT > 3 && Math.abs(f.idx - G.idx) < 14) { f.state = 'return'; f.t = 0; G.progress = '振り向いた…！'; }
+    if (f.state === 'walk' && G.stillT > 3 && Math.abs(f.idx - G.idx) < 14) { f.state = 'return'; f.t = 0; G.progress = t('prog.turn'); }
     if (f.state === 'return' && G.stillT < 0.05) { f.state = 'walk'; f.face = f.dir; G.progress = ''; }
   }
   if (p === 'ahead') {
     const before = (G.endIdx - f.idx) * f.baseDir > 0;
-    if (G.idx === G.endIdx && before && !G.waitedFirst) { G.waitedFirst = true; G.progress = '先回りした'; sfx.good(); }
+    if (G.idx === G.endIdx && before && !G.waitedFirst) { G.waitedFirst = true; G.progress = t('prog.ahead'); sfx.good(); }
     if (G.idx !== G.endIdx && f.state !== 'pause') G.waitedFirst = G.waitedFirst && G.idx === G.endIdx;
   }
   if (p === 'dance' && near(2) && f.state === 'walk') { f.state = 'pause'; f.stopT = 3; }
@@ -1314,19 +1428,22 @@ function finish() {
   const ok = G.result === 'love';
   saveAlbum(fatedDef.id, ok);
   const a = album(); const n = Object.values(a).filter(v => v === 'love').length;
-  $('clearTitle').textContent = ok ? '恋愛成就' : 'すれ違いのまま…';
-  $('clearLabel').textContent = ok ? '' : `GAME OVER ─ ${LOSE_CAUSE[G.loseCause] || ''}`;
+  const name = fd(fatedDef, 'name'), retries = G.retries ? t('clear.retries', { n: G.retries }) : '';
+  $('clearTitle').textContent = t(ok ? 'clear.love' : 'clear.lost');
+  $('clearLabel').textContent = ok ? '' : t('go.label', { cause: t('cause.' + G.loseCause) });
   $('clear').classList.toggle('lost', !ok);
   $('gameover').classList.add('hidden'); document.body.classList.remove('over');
   $('clearmsg').innerHTML = ok
-    ? `運命の人　<b>${fatedDef.name}</b>　と結ばれた。<br>タイム ${G.time.toFixed(1)}秒　／　おみくじ ${G.kuji.k}`
-    : `${G.lostMsg || ''}<br>運命の人は　<b>${fatedDef.name}</b>　だった。`;
-  $('kuji').textContent = ok ? '縁結び' : '失恋';
-  $('kujitext').innerHTML = ok ? `${fatedDef.hint}<br><small>結ばれた運命の人 ${n} / ${FATED.length}</small>`
-    : `${fatedDef.hint}<br><small>次はこうしてみよう：${fatedDef.how}</small>`;
-  ['hud', 'pads'].forEach(id => $(id).classList.add('hidden'));
+    ? t('clear.loveMsg', { name, time: G.time.toFixed(1), kuji: t('kuji.' + G.kuji.n) }) + retries
+    : t('clear.lostMsg', { msg: G.lostMsg || '', name }) + retries;
+  $('kuji').textContent = t(ok ? 'clear.kujiLove' : 'clear.kujiLost');
+  $('kujitext').innerHTML = ok ? `${fd(fatedDef, 'hint')}<br><small>${t('clear.count', { n, total: FATED.length })}</small>`
+    : `${fd(fatedDef, 'hint')}<br><small>${t('clear.tip', { how: fd(fatedDef, 'how') })}</small>`;
+  G.shareText = t(ok ? 'share.love' : 'share.lost', { name, n, total: FATED.length, cause: t('cause.' + G.loseCause) }) + retries;
+  ['hud', 'pads', 'pauseBtn'].forEach(id => $(id).classList.add('hidden'));
   $('bars').classList.remove('on'); $('subtitle').style.opacity = 0;
   $('clear').classList.remove('hidden');
+  syncBanner();
 }
 
 /* =========================================================
@@ -1389,7 +1506,7 @@ function updateCamera(dt, now) {
 let last = performance.now();
 function frame(now) {
   const rdt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (G.mode === 'play') updatePlay(rdt);
+  if (G.mode === 'play' && !paused) updatePlay(rdt);
   else setTime(clockHour());
   // BGM の曲調を場面に合わせる
   setMood(G.mode === 'title' ? 'title' : G.mode === 'kuji' ? 'kuji'
@@ -1409,15 +1526,17 @@ setTime(clockHour()); updateEnv(1e9);
 boy.root.visible = false;
 showBest();
 $('loading').classList.add('hidden');
+if (location.hash === '#howto') openHowto(); // 以前の howto.html から来たとき
+syncBanner();
 // 音のオン・オフ（最初の操作で音を鳴らし始める）
 const muteBtn = $('mute');
-const drawMute = () => { muteBtn.textContent = isMuted() ? '♪ OFF' : '♪ ON'; muteBtn.classList.toggle('off', isMuted()); };
+const drawMute = () => { muteBtn.textContent = t(isMuted() ? 'mute.off' : 'mute.on'); muteBtn.classList.toggle('off', isMuted()); };
 muteBtn.onclick = e => { e.stopPropagation(); initAudio(); toggleMute(); drawMute(); };
 drawMute();
 addEventListener('pointerdown', () => initAudio(), { once: true });
 addEventListener('keydown', () => initAudio(), { once: true });
 requestAnimationFrame(frame);
 
-// テスト・デバッグ用
-window.__stairway = { cam(p, t) { G.mode = 'cam'; G.camP = new THREE.Vector3(...p); G.camT = new THREE.Vector3(...t); }, get G() { return G; }, get fated() { return fated; }, get def() { return fatedDef; }, get dropItem() { return dropItem; }, FATED, TOTAL, tryStep, action, startGame, beginWalk,
-  forceFated(i) { fatedDef = FATED[i]; }, sim(sec) { for (let t = 0; t < sec && G.mode === 'play'; t += 0.05) updatePlay(0.05); }, held };
+// テスト・デバッグ用（アプリ用のビルドでは scripts/build-web.js が @web-only の行を取り除く）
+window.__stairway = { cam(p, q) { G.mode = 'cam'; G.camP = new THREE.Vector3(...p); G.camT = new THREE.Vector3(...q); }, get G() { return G; }, get fated() { return fated; }, get def() { return fatedDef; }, get dropItem() { return dropItem; }, FATED, TOTAL, tryStep, action, startGame, beginWalk, // @web-only
+  forceFated(i) { fatedDef = FATED[i]; }, sim(sec) { for (let t = 0; t < sec && G.mode === 'play'; t += 0.05) updatePlay(0.05); }, held, get paused() { return paused; }, showReward }; // @web-only

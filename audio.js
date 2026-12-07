@@ -9,7 +9,7 @@ function makeReverb(ctx, sec = 2.6) {
   const cv = ctx.createConvolver(); cv.buffer = b; return cv;
 }
 export function initAudio() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  if (ac) { if (ac.state === 'suspended' && !held) ac.resume(); return; }
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   master = ac.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ac.destination);
   reverb = makeReverb(ac); const rvGain = ac.createGain(); rvGain.gain.value = 0.35; reverb.connect(rvGain).connect(master);
@@ -22,6 +22,10 @@ export function initAudio() {
   timer = setInterval(schedule, 120);
   ambT = setInterval(ambience, 1000);
 }
+// アプリが裏に回ったときや全画面広告の表示中は音を止める
+let held = 0;
+export function suspendAudio() { held++; if (ac && ac.state === 'running') ac.suspend(); }
+export function resumeAudio() { held = Math.max(0, held - 1); if (!held && ac && ac.state === 'suspended') ac.resume(); }
 export function isMuted() { return muted; }
 export function toggleMute() {
   muted = !muted; localStorage.setItem('stairway_mute', muted ? '1' : '0');
