@@ -75,3 +75,4 @@ body.over #app canvas{filter:grayscale(.8) brightness(.72)}
 #clear.lost{background:linear-gradient(rgba(10,14,32,.6),rgba(4,6,16,.9))}
 #clear.lost h1{text-shadow:0 0 18px rgba(120,150,255,.8),0 2px 0 #1a1a40}
 #clear.lost .kuji{background:#e9ecf5;color:#2a3050;border-color:#4a5a8a;box-shadow:0 0 30px rgba(140,160,255,.45)}
+#album .empty{grid-column:1/-1;font-size:13px;color:#ddd;background:rgba(0,0,0,.45);border-radius:8px;padding:10px;margin:0}

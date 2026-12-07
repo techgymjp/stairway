@@ -895,12 +895,11 @@ function showBest() {
   $('best').textContent = `結ばれた運命の人：${n} / ${FATED.length}`;
   renderAlbum();
 }
-function renderAlbum() {
-  const a = album();
-  $('album').innerHTML = FATED.map(f => {
-    const st = a[f.id];
-    return `<div class="card ${st || ''}"><b>${st ? f.name : '？？？'}</b><span>${st === 'love' ? '♥ 成就' : st === 'met' ? '出会った' : '未遭遇'}</span>${st ? `<small>${f.hint}</small><small class="trait">${MOVE_LABEL[f.move]}／♥${f.hearts}／${f.time}秒</small>` : ''}${st === 'love' || st === 'met' ? `<small class="how">攻略：${f.how}</small>` : ''}</div>`;
-  }).join('');
+function renderAlbum() { // 縁帳：結ばれた（落とした）運命の人だけを載せる
+  const a = album(), won = FATED.filter(f => a[f.id] === 'love');
+  $('album').innerHTML = won.length
+    ? won.map(f => `<div class="card love"><b>${f.name}</b><span>♥ 成就</span><small>${f.hint}</small><small class="trait">${MOVE_LABEL[f.move]}／♥${f.hearts}／${f.time}秒</small><small class="how">攻略：${f.how}</small></div>`).join('')
+    : '<p class="empty">まだ誰とも結ばれていません。<br>石段で運命の人と結ばれると、ここに載ります。</p>';
 }
 
 function toast(msg, ms = 1500) { const t = $('toast'); t.innerHTML = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.opacity = 0, ms); }
