@@ -2,7 +2,7 @@
 // 舞台：東京・四谷 須賀神社の男坂（寸法・配置は写真をもとにした近似）
 import * as THREE from 'three';
 import { Sky } from './lib/Sky.js';
-import { makePerson, animPerson, setExpression } from './chars.js';
+import { makePerson, animPerson, setExpression, setCelLight } from './chars.js';
 import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -275,7 +275,7 @@ function arr(k) {
 /* =========================================================
    男坂（石段）：実測に合わせ 45 段・高低差 約7.4m、最上部手前に踊り場
    ========================================================= */
-const R = 0.165, T = 0.30, LD = 1.8, N1 = 39, N2 = 6, TOTAL = N1 + N2, SW = 3.4;
+const R = 0.165, T = 0.30, LD = 1.8, N1 = 39, N2 = 6, TOTAL = N1 + N2, SW = 4.4; // 幅は PLATEAU 道路面（約4.7m）に合わせる
 const treads = [];
 { let z = 0, y = 0;
   for (let i = 1; i <= TOTAL; i++) { const d = i === N1 ? LD : T; y += R; treads.push({ zf: z, zb: z - d, y, zc: z - d / 2, d }); z -= d; } }
@@ -294,10 +294,14 @@ function fixH(x, z, h) {
   if (z < ZEND) return lerp(h, YT, (1 - smooth(5, 14, ax)) * (1 - smooth(2, 10, ZEND - z)));
   return h;
 }
+// データの座標を石段の中心線に合わせる（PLATEAU の石段の道路面から求めたずれ：横1.8m・約4.3°）
+const DX = 1.8, DTH = Math.atan(0.075), DC = Math.cos(DTH), DS = Math.sin(DTH);
+const toGame = (x, z) => [(x - DX) * DC - z * DS, (x - DX) * DS + z * DC];
+const toData = (x, z) => [x * DC + z * DS + DX, -x * DS + z * DC];
 const TN = WJ.terrainNear, TF = WJ.terrainFar;
 function fixedGrid(m, raw) {
   const h = new Float32Array(raw.length);
-  for (let k = 0; k < m.nz; k++) for (let i = 0; i < m.nx; i++) h[k * m.nx + i] = fixH(m.xmin + i * m.step, m.zmin + k * m.step, raw[k * m.nx + i]);
+  for (let k = 0; k < m.nz; k++) for (let i = 0; i < m.nx; i++) h[k * m.nx + i] = fixH(...toGame(m.xmin + i * m.step, m.zmin + k * m.step), raw[k * m.nx + i]);
   return h;
 }
 const tnH = fixedGrid(TN, arr('terrainNear')), tfH = fixedGrid(TF, arr('terrainFar'));
@@ -309,7 +313,7 @@ function gridH(m, h, x, z) {
   return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
 }
 const inNear = (x, z) => x >= TN.xmin && x <= TN.xmin + (TN.nx - 1) * TN.step && z >= TN.zmin && z <= TN.zmin + (TN.nz - 1) * TN.step;
-function meshH(x, z) { return inNear(x, z) ? gridH(TN, tnH, x, z) : gridH(TF, tfH, x, z) - 0.25; }
+function meshH(gx, gz) { const [x, z] = toData(gx, gz); return inNear(x, z) ? gridH(TN, tnH, x, z) : gridH(TF, tfH, x, z) - 0.25; }
 // 歩く人の足元（石段の外は道路面）
 function groundAt(z) {
   if (z <= 0 && z > ZEND) return stairY(z);
@@ -321,8 +325,6 @@ for (let i = 0; i < TOTAL; i++) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(SW, t.y, t.d), [M.side, M.side, top, M.side, M.riser, M.side]);
   m.position.set(0, t.y / 2, t.zc); m.receiveShadow = true; m.castShadow = true; scene.add(m);
   box(SW, 0.012, 0.05, M.nosing, 0, t.y + 0.006, t.zf - 0.03, scene, false);
-  // 左右の縁石（ささら）
-  for (const s of [-1, 1]) box(0.22, 0.2, t.d, M.parapet, s * (SW / 2 + 0.11), t.y + 0.1 - 0.05, t.zc);
 }
 
 // 手すり
@@ -379,17 +381,36 @@ function worldUV(mat, su, sv) {
   };
   return mat;
 }
-const wallStone = worldUV(new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.95 }), 4, 4);
-const wallConc = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0xd6d4cf, roughness: 0.95 }), 3, 3);
-const RIGHT_WALL = [];
-for (let i = 0; i < TOTAL; i++) {
-  const t = treads[i];
-  // 右手は高台：石垣の上端は奥の地盤（標高データ）に合わせる
-  const top = Math.max(t.y + 1.0, meshH(8, t.zc) + 0.1);
-  RIGHT_WALL.push(top);
-  box(2.9, top + 0.5, t.d + 0.002, wallStone, SW / 2 + 0.22 + 1.45, top / 2 - 0.25, t.zc);
-  box(0.3, 1.2, t.d + 0.002, wallConc, -SW / 2 - 0.47, t.y + 0.6, t.zc);
+// 段鼻を結んだ線（側壁の上端はこの線に平行な斜面になる）
+const NOSE = railPoints(0, 0);
+function noseY(z) { return z >= NOSE[0].z ? 0 : z <= NOSE[NOSE.length - 1].z ? YT : railYAt(NOSE, z); }
+// 石段に沿った斜めの側壁（段々にしない）
+function slopeWall(x0, x1, hTop, sideMat, topMat, z0 = 0.7, z1 = ZEND - 0.6) {
+  const zs = [z0, ...NOSE.map(p => p.z).filter(z => z < z0 && z > z1), z1];
+  const P = [], G0 = [], G1 = [];
+  const q = (a, b, c, d, out) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let k = 0; k < zs.length - 1; k++) {
+    const za = zs[k], zb = zs[k + 1], ya = noseY(za) + hTop, yb = noseY(zb) + hTop, lo = -0.8;
+    q([x0, lo, za], [x0, ya, za], [x0, yb, zb], [x0, lo, zb], G0);
+    q([x1, lo, za], [x1, lo, zb], [x1, yb, zb], [x1, ya, za], G0);
+    q([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], G1);
+  }
+  for (const [z, y] of [[zs[0], noseY(zs[0]) + hTop], [zs[zs.length - 1], noseY(zs[zs.length - 1]) + hTop]])
+    q([x0, -0.8, z], [x1, -0.8, z], [x1, y, z], [x0, y, z], G0);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([...G0, ...G1], 3));
+  g.addGroup(0, G0.length / 3, 0); g.addGroup(G0.length / 3, G1.length / 3, 1);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, [sideMat, topMat]); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
+const curbMat = worldUV(new THREE.MeshStandardMaterial({ map: parapetTex, side: THREE.DoubleSide, roughness: 0.9 }), 1.2, 1.2);
+const stoneMat2 = worldUV(new THREE.MeshStandardMaterial({ map: stoneTex, side: THREE.DoubleSide, roughness: 0.95 }), 4, 4);
+const concMat2 = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0xd6d4cf, side: THREE.DoubleSide, roughness: 0.95 }), 3, 3);
+const mossMat = worldUV(new THREE.MeshStandardMaterial({ map: gravelTex, color: 0x8fa07a, side: THREE.DoubleSide, roughness: 1 }), 6, 6);
+const RIGHT_TOP = 1.0, RIGHT_X1 = SW / 2 + 2.8;
+for (const sd of [-1, 1]) slopeWall(sd * SW / 2, sd * (SW / 2 + 0.22), 0.14, curbMat, curbMat);
+slopeWall(SW / 2 + 0.22, RIGHT_X1, RIGHT_TOP, stoneMat2, mossMat);           // 右：石垣（上は植え込み）
+slopeWall(-SW / 2 - 0.22, -SW / 2 - 0.5, 1.15, concMat2, concMat2);          // 左：コンクリートの塀
 // 坂上の奉納提灯の棚（右手、横に三段）
 {
   const geo = new THREE.CylinderGeometry(0.16, 0.16, 0.46, 18, 1, true);
@@ -435,23 +456,30 @@ function terrainMesh(m, h, skip, yOff) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(idx); g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }));
-  mesh.receiveShadow = true; scene.add(mesh); return mesh;
+  mesh.receiveShadow = true; mesh.position.x = -DX;
+  const grp = new THREE.Group(); grp.rotation.y = -DTH; grp.add(mesh); scene.add(grp); return mesh;
 }
 terrainMesh(TN, tnH, null, 0);
 { const nx1 = TN.xmin + (TN.nx - 1) * TN.step, nz1 = TN.zmin + (TN.nz - 1) * TN.step;
   terrainMesh(TF, tfH, (x0, z0, x1, z1) => x0 >= TN.xmin && x1 <= nx1 && z0 >= TN.zmin && z1 <= nz1, -0.25); }
 
 // 建物（PLATEAU LOD1）
-const occ = new Map(); // 2m 格子 → 足元を占める三角形（植栽などの配置判定用）
-function occAdd(ax, az, bx, bz, cx, cz) {
-  if (Math.max(Math.abs(ax), Math.abs(az)) > 160) return;
-  for (let gx = Math.floor(Math.min(ax, bx, cx) / 2); gx <= Math.floor(Math.max(ax, bx, cx) / 2); gx++)
-    for (let gz = Math.floor(Math.min(az, bz, cz) / 2); gz <= Math.floor(Math.max(az, bz, cz) / 2); gz++) {
-      const k = gx * 100000 + gz; if (!occ.has(k)) occ.set(k, []); occ.get(k).push([ax, az, bx, bz, cx, cz]);
-    }
+// 2m 格子 → 足元を占める三角形（植栽・電柱などの配置判定用）
+function triGrid() {
+  const map = new Map();
+  const add = (ax, az, bx, bz, cx, cz) => {
+    if (Math.max(Math.abs(ax), Math.abs(az)) > 160) return;
+    for (let gx = Math.floor(Math.min(ax, bx, cx) / 2); gx <= Math.floor(Math.max(ax, bx, cx) / 2); gx++)
+      for (let gz = Math.floor(Math.min(az, bz, cz) / 2); gz <= Math.floor(Math.max(az, bz, cz) / 2); gz++) {
+        const k = gx * 100000 + gz; if (!map.has(k)) map.set(k, []); map.get(k).push([ax, az, bx, bz, cx, cz]);
+      }
+  };
+  return { map, add, has: (x, z) => hitTri(map, x, z) };
 }
-function occupied(x, z) {
-  const l = occ.get(Math.floor(x / 2) * 100000 + Math.floor(z / 2)); if (!l) return false;
+const OCC = triGrid(), ROAD = triGrid();
+const occAdd = OCC.add, roadAdd = ROAD.add, occupied = OCC.has, onRoad = ROAD.has;
+function hitTri(map, x, z) {
+  const l = map.get(Math.floor(x / 2) * 100000 + Math.floor(z / 2)); if (!l) return false;
   for (const [ax, az, bx, bz, cx, cz] of l) {
     const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (!d) continue;
     const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
@@ -479,6 +507,7 @@ function cityMat(f) {
   const q = arr('bldPos'), mm = WJ.bldPos, nV = mm.shape[0];
   const pos = new Float32Array(nV * 3);
   for (let i = 0; i < nV * 3; i++) { const c = i % 3; pos[i] = mm.min[c] + q[i] * mm.scale[c]; }
+  for (let i = 0; i < nV; i++) { const [x, z] = toGame(pos[i * 3], pos[i * 3 + 2]); pos[i * 3] = x; pos[i * 3 + 2] = z; }
   const idx = arr('bldIdx'), cat = arr('bldCat');
   // 頂点のつながりから建物ごとの色味を決める
   const par = new Int32Array(nV); for (let i = 0; i < nV; i++) par[i] = i;
@@ -522,7 +551,7 @@ function cityMat(f) {
     const L = Math.max(lab, lbc, lca);
     if (L <= lim || depth > 9) {
       const cx = (a[0] + b[0] + c[0]) / 3, cz = (a[1] + b[1] + c[1]) / 3;
-      if (Math.abs(cx) < 2.4 && cz < 0.1 && cz > ZEND - 0.3) return; // 石段の上は描かない
+      if (Math.abs(cx) < SW / 2 + 0.6 && cz < 0.1 && cz > ZEND - 0.3) return; // 石段の上は描かない
       I.push(vert(...a), vert(...b), vert(...c)); return;
     }
     const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -531,9 +560,9 @@ function cityMat(f) {
     else { const m = mid(c, a); tri(a, b, m, depth + 1); tri(m, b, c, depth + 1); }
   }
   for (let t = 0; t < ri.length; t += 3) {
-    const v = k => [rp[ri[t + k] * 3], rp[ri[t + k] * 3 + 2]];
+    const v = k => toGame(rp[ri[t + k] * 3], rp[ri[t + k] * 3 + 2]);
     const a = v(0), b = v(1), c = v(2);
-    occAdd(a[0], a[1], b[0], b[1], c[0], c[1]);
+    occAdd(a[0], a[1], b[0], b[1], c[0], c[1]); roadAdd(a[0], a[1], b[0], b[1], c[0], c[1]);
     tri(a, b, c, 0);
   }
   const g = new THREE.BufferGeometry();
@@ -561,9 +590,13 @@ function utilityPole(x, z, s) {
   lamp.position.set(x - s * 1.3, gy + 5.95, z); scene.add(lamp); windowMats.push(lamp.material);
   poles.push({ x, z, gy, s });
 }
-// 実際の道路の縁（PLATEAU 道路面）に合わせた位置
-[[-2.4, 1.0], [-1.0, 12], [0.55, 29], [1.6, 44]].forEach(([x, z]) => utilityPole(x, z, -1));
-[[2.6, 1.0], [2.55, 5], [4.0, 21], [4.75, 38]].forEach(([x, z]) => utilityPole(x, z, 1));
+// 実際の道路の縁（PLATEAU 道路面）に沿って立てる
+function roadEdge(z, sd) { let x = 0; while (Math.abs(x) < 9 && onRoad(x + sd * 0.2, z)) x += sd * 0.1; return x; }
+utilityPole(-SW / 2 - 0.7, 0.9, -1); utilityPole(RIGHT_X1 - 0.2, 0.9, 1);
+for (const [z, sd] of [[5, 1], [12, -1], [21, 1], [29, -1], [38, 1], [44, -1]]) {
+  const e = roadEdge(z, sd); if (Math.abs(e) < 0.5 || Math.abs(e) >= 9) continue;
+  utilityPole(e - sd * 0.25, z, sd);
+}
 for (const s of [-1, 1]) {
   const row = poles.filter(p => p.s === s && p.z > 2).sort((a, b) => a.z - b.z);
   for (let i = 0; i < row.length - 1; i++) for (const [h, dx] of [[9.2, 0.6], [9.2, -0.6], [8.4, 0.4]]) {
@@ -572,12 +605,13 @@ for (const s of [-1, 1]) {
   }
 }
 // 石段の下を横切る電線
-{ const L = poles[0], Rr = poles[4], gL = L.gy, gR = Rr.gy;
+{ const L = poles[0], Rr = poles[1], gL = L.gy, gR = Rr.gy;
+  const nl = poles.find(p => p.s < 0 && p.z > 2), nr = poles.find(p => p.s > 0 && p.z > 2);
   wire(new THREE.Vector3(L.x, gL + 9.2, L.z), new THREE.Vector3(Rr.x, gR + 9.2, Rr.z), 0.15);
   wire(new THREE.Vector3(L.x, gL + 9.0, L.z), new THREE.Vector3(12, meshH(12, -8) + 9, -8), 0.6);
   wire(new THREE.Vector3(Rr.x, gR + 8.4, Rr.z), new THREE.Vector3(-14, meshH(-14, -6) + 9, -6), 0.7);
-  wire(new THREE.Vector3(L.x, gL + 8.4, L.z), new THREE.Vector3(poles[1].x, poles[1].gy + 8.4, poles[1].z), 0.2);
-  wire(new THREE.Vector3(Rr.x, gR + 9.2, Rr.z), new THREE.Vector3(poles[5].x, poles[5].gy + 9.2, poles[5].z), 0.1); }
+  if (nl) wire(new THREE.Vector3(L.x, gL + 8.4, L.z), new THREE.Vector3(nl.x, nl.gy + 8.4, nl.z), 0.2);
+  if (nr) wire(new THREE.Vector3(Rr.x, gR + 9.2, Rr.z), new THREE.Vector3(nr.x, nr.gy + 9.2, nr.z), 0.1); }
 /* =========================================================
    献燈提灯
    ========================================================= */
@@ -640,13 +674,13 @@ function tree(x, z, s = 1, y = null) {
   scene.add(g); return g;
 }
 const freeAt = (x, z, r = 1.6) => !occupied(x, z) && !occupied(x + r, z) && !occupied(x - r, z) && !occupied(x, z + r) && !occupied(x, z - r)
-  && !(Math.abs(x) < 3.5 && z < 3 && z > ZEND - 2);
+  && !(x > -SW / 2 - 1.5 && x < RIGHT_X1 + 0.5 && z < 3 && z > ZEND - 2);
 // 石垣の上・坂の周り
 for (let i = 0, n = 0; i < 400 && n < 16; i++) {
   const x = sr(-40, 40), z = sr(-45, 30);
   if (freeAt(x, z)) { tree(x, z, sr(0.8, 1.3)); n++; }
 }
-for (let i = 2; i < TOTAL; i += 7) { const t = treads[i], x = SW / 2 + 3.6 + sr(0, 1); if (freeAt(x, t.zc, 1.0)) tree(x, t.zc, sr(0.8, 1.1), RIGHT_WALL[i] - 0.1); }
+for (let i = 2; i < TOTAL; i += 7) { const t = treads[i], x = SW / 2 + 1.6 + sr(0, 0.8); if (!occupied(x, t.zc)) tree(x, t.zc, sr(0.8, 1.1), noseY(t.zc) + RIGHT_TOP - 0.05); }
 // 須賀神社の境内の杜（坂上を右へ）
 for (let i = 0, n = 0; i < 300 && n < 18; i++) {
   const x = 94 + sr(-28, 28), z = -13 + sr(-28, 28);
@@ -695,31 +729,48 @@ scene.add(stars);
 
 const fogDay = new THREE.Color(0xc6d3e0), fogSet = new THREE.Color(0xd9a588), fogNight = new THREE.Color(0x10141f);
 const sunWarm = new THREE.Color(0xff9a50), sunWhite = new THREE.Color(0xfff4e4);
-let todNow = -1, envDirty = 0;
-function setTime(t) {
-  if (Math.abs(t - todNow) < 0.0005) return; todNow = t;
-  const elev = t < 0.5 ? 50 - (t / 0.5) * 47 : 3 - ((t - 0.5) / 0.5) * 15;
-  const az = 24;
-  const sp = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(az));
+let todNow = -1, envDirty = 0, lightsOn = 0;
+// プレイしている時刻（端末の時計）。?hour=18.5 のように指定して試せる
+const HOUR_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('hour'));
+function clockHour() { if (!isNaN(HOUR_OVERRIDE)) return HOUR_OVERRIDE; const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+function timeLabel(h) { return h >= 5 && h < 10 ? '朝' : h >= 10 && h < 16 ? '昼' : h >= 16 && h < 19 ? '夕方' : '夜'; }
+// 時刻 → 太陽の高度・方位（東京のおおよその動き：6時に東から昇り、18時に西へ沈む）
+function sunAt(h) {
+  const day = (h - 6) / 12;
+  const elev = day >= 0 && day <= 1 ? 55 * Math.sin(Math.PI * day) : -28 * Math.sin(Math.PI * (((h - 18) % 24 + 24) % 24) / 12);
+  const b = THREE.MathUtils.degToRad(90 + (h - 6) * 15);
+  // 方位（北から時計回り）→ ゲームの座標（-Z が坂の上 = 方位 215°）
+  const e = Math.sin(b), n = Math.cos(b);
+  const x = e * -0.814 + n * 0.580, z = e * 0.580 + n * 0.814;
+  return { elev, az: Math.atan2(x, z) };
+}
+const fogMorning = new THREE.Color(0xe3d3cc), skyNight = new THREE.Color(0x30406a);
+function setTime(h) {
+  if (Math.abs(h - todNow) < 0.01) return; todNow = h;
+  const { elev, az } = sunAt(h);
+  const sp = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - Math.max(elev, -10)), az);
   U.sunPosition.value.copy(sp);
-  const night = smooth(0.58, 0.9, t);
-  const sunI = smooth(-2, 8, elev);
-  sun.intensity = sunI * 3.2;
-  sun.color.copy(sunWarm).lerp(sunWhite, smooth(4, 30, elev));
+  const night = 1 - smooth(-8, 2, elev);
+  lightsOn = 1 - smooth(-1, 9, elev);
+  const morning = h < 12;
+  sun.intensity = smooth(-1, 7, elev) * (morning ? 2.9 : 3.2);
+  sun.color.copy(sunWarm).lerp(sunWhite, smooth(3, 28, elev));
+  if (morning) sun.color.lerp(new THREE.Color(0xffd8c0), 0.35 * (1 - smooth(5, 25, elev)));
   sun.userData.dir = sp;
-  moon.intensity = night * 0.45;
-  hemi.intensity = 0.55 * (1 - night) + 0.12;
-  hemi.color.set(0xbcd4ff).lerp(new THREE.Color(0x30406a), night);
+  moon.intensity = night * 0.5;
+  hemi.intensity = 0.55 * (1 - night) + 0.14;
+  hemi.color.set(0xbcd4ff).lerp(skyNight, night);
   hemi.groundColor.set(0x5a5048).lerp(new THREE.Color(0x0c0c14), night);
-  const fc = t < 0.5 ? fogDay.clone().lerp(fogSet, smooth(0.25, 0.5, t)) : fogSet.clone().lerp(fogNight, smooth(0.5, 0.85, t));
+  const fc = fogDay.clone().lerp(morning ? fogMorning : fogSet, 1 - smooth(4, 28, elev)).lerp(fogNight, night);
   scene.fog.color.copy(fc);
-  renderer.toneMappingExposure = lerp(0.55, 0.75, night) * (t > 0.4 && t < 0.65 ? 0.95 : 1);
-  M.lantern.emissiveIntensity = 0.05 + smooth(0.45, 0.8, t) * 2.0;
-  M.smallLantern.emissiveIntensity = 0.05 + smooth(0.45, 0.8, t) * 1.8;
-  windowMats.forEach(m => m.emissiveIntensity = smooth(0.5, 0.85, t) * 1.3);
-  nightLights.forEach(l => l.intensity = smooth(0.5, 0.85, t) * 6);
-  stars.material.opacity = smooth(0.7, 0.95, t);
+  renderer.toneMappingExposure = lerp(0.58, 0.78, night);
+  M.lantern.emissiveIntensity = 0.05 + lightsOn * 2.0;
+  M.smallLantern.emissiveIntensity = 0.05 + lightsOn * 1.8;
+  windowMats.forEach(m => m.emissiveIntensity = lightsOn * 1.3);
+  nightLights.forEach(l => l.intensity = lightsOn * 6);
+  stars.material.opacity = 1 - smooth(-14, -5, elev);
   scene.environmentIntensity = lerp(1, 0.15, night);
+  setCelLight(sp.y > 0 ? sp : new THREE.Vector3(-0.3, 0.8, -0.4), elev, morning);
   envDirty = 1;
 }
 function updateEnv(now) {
@@ -738,14 +789,14 @@ function placeSun(focus) {
    キャラクター（オリジナル）
    ========================================================= */
 // 主人公：男の子（オリジナルデザイン）
-const boy = makePerson({ boy: true, legs: 0x3b4a66, top: 0x3d7fb8, inner: 0xf4f4f0, shoes: 0xe9e4da, hair: 0x2a1f1a, eye: 0x4a3426, bag: 0x8a5a32 });
+const boy = makePerson({ boy: true, top: 0x2b3448, inner: 0xf6f6f2, legs: 0x24262c, shoes: 0xf2f0ea, hair: 0x231b1a, eye: 0x3c3448, bag: 0x6a4a32 });
 scene.add(boy.root);
 
 /* =========================================================
    位置系
    ========================================================= */
 const PLAZA = 11, BOY_MAX = TOTAL + 3;
-const LANE_BOY = 0.85;
+const LANE_BOY = 1.1;
 function posAt(i, lane) {
   if (i <= 0) { const z = 1.3 - i * 0.9; return new THREE.Vector3(lane, groundAt(z), z); }
   if (i <= TOTAL) { const t = treads[i - 1]; return new THREE.Vector3(lane, t.y, t.zc); }
@@ -765,45 +816,48 @@ const CLIPS = [0x9fd0ff, 0xffd23f, 0xff9ab8, 0xffffff, 0x9be0a8];
 const EYES = [0x6b4a3a, 0x4a6a9a, 0x5a7a4a, 0x8a4a5a, 0x3a3a5a, 0x9a6a3a];
 const RIBBONS = [0x6b7fb0, 0x3f6b9a, 0x2f6a5a, 0xd08a30, 0x8a5aa8, 0x404a6a];
 const pick = a => a[(Math.random() * a.length) | 0];
-function randomLook() {
-  const style = pick(['long', 'pony', 'bob', 'long']);
-  return { legs: 0xf0c6a4, top: pick(TOPS), sleeve: null, skirt: Math.random() < 0.75 ? pick(BOTTOMS) : null, pants: null, shoes: pick([0x6b4a3a, 0x222222, 0xf0f0f0, 0x8a5a3a]),
-    hair: pick(HAIR), longHair: style === 'long', pony: style === 'pony', bob: style === 'bob', clip: Math.random() < 0.4 ? pick(CLIPS) : null,
-    eye: pick(EYES), ribbon: pick(RIBBONS), socks: pick([0xf4f4f4, 0x2f3a52, 0x222222]) };
+// 髪型と服装：同じ場面に同じ組み合わせの子が出ないよう、使われていないものから選ぶ
+const STYLES = ['long', 'pony', 'bob', 'wavy', 'side', 'half', 'braids', 'hime', 'short', 'twin', 'bun'];
+const OUTFITS = ['blouse', 'blazer', 'sailor', 'cardigan', 'hoodie', 'dress', 'coat', 'knit', 'tee', 'jumper', 'sailorS'];
+const ACCENTS = [0x2f3a5c, 0xd04a5a, 0x3f6b9a, 0x2f6a5a, 0xd08a30, 0x8a5aa8, 0xc8a040, 0xe07a9a];
+function randomLook(except = []) {
+  const freeS = STYLES.filter(x => !except.some(l => l.hairStyle === x));
+  const freeO = OUTFITS.filter(x => !except.some(l => l.outfit === x));
+  const outfit = pick(freeO.length ? freeO : OUTFITS);
+  const bottom = outfit === 'dress' || outfit === 'coat' ? null : pick(['pleat', 'pleat', 'flare', 'pants', 'shorts']);
+  return { hairStyle: pick(freeS.length ? freeS : STYLES), outfit, bottom, top: pick(TOPS), bottomColor: pick(BOTTOMS), legs: pick(BOTTOMS),
+    shoes: pick([0x6b4a3a, 0x222222, 0xf0f0f0, 0x8a5a3a]), hair: pick(HAIR), clip: Math.random() < 0.5 ? pick(CLIPS) : null,
+    accent: pick(ACCENTS), eye: pick(EYES), ribbon: pick(RIBBONS), socks: pick([0xf4f4f4, 0x2f3a52, 0x222222]), longSocks: Math.random() < 0.3 };
 }
-function lookToPerson(l) {
-  const o = { eye: pick(EYES), ribbon: pick(RIBBONS), ...l, sleeve: l.sleeve ?? l.top };
-  if (!o.skirt) o.legs = pick(BOTTOMS);
-  return makePerson(o);
-}
+function lookToPerson(l) { return makePerson({ eye: pick(EYES), ...l }); }
 
 // 運命の女の子 10名
 const FATED = [
-  { id: 'haruka', move: 'pause', hearts: 5, time: 35, name: '春香', look: { top: 0xf2efe8, skirt: 0x5d6b8a, hair: 0x3a2a20, longHair: true, clip: 0x9fd0ff, shoes: 0x6b4a3a }, clue: '水色の髪飾り', pattern: 'parallel',
+  { id: 'haruka', move: 'pause', hearts: 5, time: 35, name: '春香', look: { hairStyle: 'long', outfit: 'blouse', bottom: 'pleat', top: 0xfaf8f2, bottomColor: 0x4a5a86, ribbon: 0x5a8ad0, hair: 0x3a2a20, clip: 0x9fd0ff, shoes: 0x6b4a3a, eye: 0x5a7ab0 }, clue: '水色の髪飾り', pattern: 'parallel',
     hint: '「歩幅を合わせてくれる人が、好き。」', how: '同じ段に並んで3歩いっしょに歩き、そのままアクション。' },
-  { id: 'mio', move: 'normal', hearts: 3, time: 25, name: '澪', look: { top: 0x8a9bb8, skirt: 0x2f3a52, hair: 0x1c1512, bob: true, shoes: 0x222222 }, clue: '黒髪のボブ', pattern: 'still',
+  { id: 'mio', move: 'normal', hearts: 3, time: 25, name: '澪', look: { hairStyle: 'bob', outfit: 'blazer', bottom: 'pleat', top: 0x3e4a66, bottomColor: 0x5a5f6e, accent: 0xc83a4a, hair: 0x15100f, shoes: 0x222222, eye: 0x4a3a4a, longSocks: true, socks: 0x22242c }, clue: '黒髪のボブ', pattern: 'still',
     hint: '「追いかけられると、逃げたくなる。」', how: 'すれ違った後、3秒その場で動かずに待つ。戻ってきて隣に来たらアクション。' },
-  { id: 'sakura', move: 'run', hearts: 5, time: 30, name: '咲良', look: { top: 0xf0c9c9, skirt: 0xc8b8a0, hair: 0x7a5236, pony: true, clip: 0xff9ab8, shoes: 0xf0f0f0 }, clue: '桃色の髪飾り', pattern: 'drop',
+  { id: 'sakura', move: 'run', hearts: 5, time: 30, name: '咲良', look: { hairStyle: 'pony', outfit: 'hoodie', bottom: 'pleat', top: 0xf4c4cc, bottomColor: 0xd8cbb4, hair: 0x7a5236, clip: 0xff8aa8, shoes: 0xf0f0f0, sneaker: true, eye: 0x8a5a4a }, clue: '桃色の髪飾り', pattern: 'drop',
     hint: '「あれ…何か、落としたかも。」', how: '彼女の落とし物がある段でアクションして拾い、彼女に追いついて（1段以内）アクション。' },
-  { id: 'nagi', move: 'normal', hearts: 4, time: 35, name: '凪', look: { top: 0xc9d8e8, skirt: 0x6b8a7a, hair: 0x5a3c28, longHair: true, shoes: 0x8a5a3a }, clue: '若草色のスカート', pattern: 'view',
+  { id: 'nagi', move: 'normal', hearts: 4, time: 35, name: '凪', look: { hairStyle: 'wavy', outfit: 'cardigan', bottom: 'flare', top: 0xc6daee, bottomColor: 0x8fb07a, inner: 0xffffff, hair: 0x5a3c28, shoes: 0x8a5a3a, eye: 0x5a7a4a }, clue: '若草色のスカート', pattern: 'view',
     hint: '「景色の見える場所で、少し立ち止まりたい。」', how: '彼女が踊り場か石段の端で景色を眺めている間に、同じ段へ行ってアクション。' },
-  { id: 'kotone', move: 'run', hearts: 4, time: 30, name: '琴音', look: { top: 0xefe3a8, skirt: 0x3e3a46, hair: 0x2a1d18, pony: true, clip: 0xffd23f, shoes: 0x222222 }, clue: '黄色の髪飾り', pattern: 'ahead',
+  { id: 'kotone', move: 'run', hearts: 4, time: 30, name: '琴音', look: { hairStyle: 'side', outfit: 'tee', bottom: 'pants', top: 0xfaf6ea, accent: 0xf0c020, legs: 0x4a5f86, hair: 0x2a1d18, clip: 0xffd23f, shoes: 0xf0f0f0, sneaker: true, eye: 0x9a6a3a }, clue: '黄色の髪飾り', pattern: 'ahead',
     hint: '「行き先で待っていてくれたら、運命を信じる。」', how: '彼女を追い越して行き先（石段の端）で先に待ち、着いたらアクション。' },
-  { id: 'yui', move: 'pace', hearts: 3, time: 35, name: '結衣', look: { top: 0xb89cc8, skirt: 0x5d6b8a, hair: 0x3a2a20, bob: true, clip: 0xffffff, shoes: 0x6b4a3a }, clue: '藤色の上着', pattern: 'glance',
+  { id: 'yui', move: 'pace', hearts: 3, time: 35, name: '結衣', look: { hairStyle: 'half', outfit: 'coat', top: 0xb89cc8, accent: 0xfaf6f0, hair: 0x3a2a20, clip: 0xffffff, shoes: 0x6b4a3a, eye: 0x8a4a6a, tights: 0x3a3440 }, clue: '藤色の上着', pattern: 'glance',
     hint: '「何度か振り返るのは、気づいてほしいから。」', how: '彼女が振り返った瞬間にアクション。これを3回（振り返っていない時に押すとやり直し）。' },
-  { id: 'chihiro', move: 'pause', hearts: 5, time: 35, name: '千尋', look: { top: 0xd6e6c8, skirt: 0x9a7b5c, hair: 0x5a3c28, longHair: true, clip: 0x9be0a8, shoes: 0xf0f0f0 }, clue: '若葉色の髪飾り', pattern: 'behind',
+  { id: 'chihiro', move: 'pause', hearts: 5, time: 35, name: '千尋', look: { hairStyle: 'braids', outfit: 'sailor', bottom: 'pleat', top: 0xfbfbf8, accent: 0x283a66, ribbon: 0xd03040, bottomColor: 0x283a66, hair: 0x5a3c28, clip: 0x9be0a8, shoes: 0x3a2a24, eye: 0x5a7a4a }, clue: '若葉色の髪飾り', pattern: 'behind',
     hint: '「一歩うしろを、そっとついてきて。」', how: '彼女と同じ向きで、ちょうど1段うしろを4歩ついて歩き、アクション。' },
-  { id: 'rin', move: 'pace', hearts: 1, time: 30, name: '凛', look: { top: 0x5c6f8a, skirt: 0x2f3a52, hair: 0x1c1512, longHair: true, shoes: 0x222222 }, clue: '紺の装い', pattern: 'again',
+  { id: 'rin', move: 'pace', hearts: 1, time: 30, name: '凛', look: { hairStyle: 'hime', outfit: 'knit', bottom: 'flare', top: 0x2f3a5c, bottomColor: 0x3c3a46, hair: 0x120d0d, shoes: 0x222222, eye: 0x3a3a6a, longSocks: true, socks: 0x22242c }, clue: '紺の装い', pattern: 'again',
     hint: '「もう一度、正面から会えたなら。」', how: '彼女を追い越してから向き直り、正面から向かい合ってすれ違う瞬間（1段以内）にアクション。' },
-  { id: 'hinata', move: 'normal', hearts: 1, time: 15, name: '陽向', look: { top: 0xf6f6f6, skirt: 0x8a4a4a, hair: 0x7a5236, bob: true, clip: 0xffd23f, shoes: 0x8a5a3a }, clue: '臙脂のスカート', pattern: 'instant',
+  { id: 'hinata', move: 'normal', hearts: 1, time: 15, name: '陽向', look: { hairStyle: 'short', outfit: 'jumper', bottom: 'pleat', top: 0xffffff, bottomColor: 0x8a2e3a, accent: 0x8a2e3a, hair: 0x8a5a36, clip: 0xffd23f, shoes: 0x8a5a3a, eye: 0x9a6a3a }, clue: '臙脂のスカート', pattern: 'instant',
     hint: '「すれ違う、その一瞬がすべて。」', how: 'すれ違いのスローモーション中、彼女が真横に来た瞬間（1段以内）にアクション。' },
-  { id: 'tsumugi', move: 'pace', hearts: 5, time: 30, name: '紬', look: { top: 0xe8dcc8, skirt: 0x6b8a7a, hair: 0x2a1d18, pony: true, clip: 0x9fd0ff, shoes: 0xf0f0f0 }, clue: 'ポニーテール', pattern: 'dance',
+  { id: 'tsumugi', move: 'pace', hearts: 5, time: 30, name: '紬', look: { hairStyle: 'twin', outfit: 'dress', top: 0xa8dcc8, accent: 0xffffff, hair: 0x2a1d18, clip: 0x9fd0ff, shoes: 0xf0f0f0, eye: 0x4a6a9a }, clue: 'ツインテール', pattern: 'dance',
     hint: '「楽しい人が好き。上って、下りて、また上って。」', how: '彼女から2段以内で ▲ ▼ ▲ と踏み、続けてアクション。' },
 ];
 
 const MOVE_LABEL = { normal: 'まっすぐ歩く', pause: 'ときどき立ち止まる', run: 'ときどき走り出す', pace: '行ったり来たりする' };
 function makeAgent(look, fated = false) {
-  const p = lookToPerson({ legs: 0xf0c6a4, sleeve: null, ...look });
+  const p = lookToPerson(look);
   scene.add(p.root);
   return { p, look, s: 0, idx: 0, dir: -1, cad: 0.6, t: 0, lane: -0.85, state: 'walk', stopT: 0, glance: 0, fated, face: -1 };
 }
@@ -854,12 +908,14 @@ function subtitle(msg, ms = 3200) { const t = $('subtitle'); t.innerHTML = msg; 
 function hud() {
   if (G.phase === 'search') {
     $('who').textContent = '運命の人を探して';
-    $('timer').textContent = '';
+    $('timer').textContent = ''; $('timer').classList.remove('warn'); $('hearts').classList.remove('last');
     $('hearts').textContent = '';
     $('mission').textContent = '石段を行き交う人の中に、運命の人がいる。';
   } else if (G.phase === 'approach') {
     $('who').textContent = fatedDef.name;
-    $('timer').textContent = `残り ${Math.max(0, G.left).toFixed(0)}秒`;
+    $('timer').textContent = `残り ${Math.max(0, Math.ceil(G.left))}秒`;
+    $('timer').classList.toggle('warn', G.left <= 5);
+    $('hearts').classList.toggle('last', G.heart === 1);
     $('hearts').textContent = '♥'.repeat(G.heart) + '♡'.repeat(G.maxHeart - G.heart);
     $('mission').innerHTML = fatedDef.hint + (G.progress ? `　<b>${G.progress}</b>` : '');
   }
@@ -883,6 +939,7 @@ function clearAgents() {
   if (fated) removeAgent(fated); fated = null;
 }
 function startGame() {
+  $('gameover').classList.add('hidden'); document.body.classList.remove('over'); G.lastTick = 0; G.loseCause = null;
   audio();
   clearAgents();
   const fi = (Math.random() * FATED.length) | 0;
@@ -892,17 +949,17 @@ function startGame() {
     mode: 'kuji', phase: 'search', idx: 0, prev: 0, stepT: 1, dir: 1, face: 1, jumpT: -1,
     time: 0, timeScale: 1, camCut: true, passing: false, passT: 0, stillT: 0, inputs: [],
     left: APPROACH_TIME, heart: MAX_HEART, maxHeart: MAX_HEART, progress: '', cnt: 0, picked: false, endT: -1, result: null,
-    tod: 0.28 + Math.random() * 0.26, fatedT: 4 + Math.random() * 6, fromTop: Math.random() < 0.65, kuji, wave: 0,
+    fatedT: 4 + Math.random() * 6, fromTop: Math.random() < 0.65, kuji, wave: 0,
   });
   // 通りすがりの女の子たち
   for (let i = 0; i < 5; i++) {
-    const a = makeAgent(randomLook());
-    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.5 - Math.random() * 0.9;
+    const a = makeAgent(randomLook([fatedDef.look, ...npcs.map(x => x.look)]));
+    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.6 - Math.random() * 1.2;
     placeAgent(a, 3 + ((Math.random() * (TOTAL - 4)) | 0), Math.random() < 0.5 ? 1 : -1);
     npcs.push(a);
   }
   boyPos.copy(posAt(0, LANE_BOY));
-  boy.root.visible = true; boy.root.rotation.set(0, 0, 0); boy.body.rotation.set(0, 0, 0); setExpression(boy, 'open');
+  boy.root.visible = true; boy.root.rotation.set(0, 0, 0); boy.head.rotation.x = 0; boy.body.rotation.set(0, 0, 0); setExpression(boy, 'open');
   dropMesh.visible = false; dropGlow.intensity = 0; petals.visible = false;
   ['title', 'clear'].forEach(id => $(id).classList.add('hidden'));
   $('bars').classList.remove('on');
@@ -921,10 +978,10 @@ function beginWalk() {
   $('kujiScreen').classList.add('hidden');
   ['hud', 'pads'].forEach(id => $(id).classList.remove('hidden'));
   G.mode = 'play';
-  hud(); toast('須賀神社　男坂');
+  hud(); const hh = clockHour(); toast(`須賀神社　男坂<br><small>${timeLabel(hh)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
 }
 function toTitle() {
-  G.mode = 'title';
+  G.mode = 'title'; $('gameover').classList.add('hidden'); document.body.classList.remove('over');
   ['hud', 'pads', 'clear', 'kujiScreen'].forEach(id => $(id).classList.add('hidden'));
   $('title').classList.remove('hidden'); $('bars').classList.remove('on');
   boy.root.visible = false; clearAgents(); dropMesh.visible = false; petals.visible = false;
@@ -980,8 +1037,8 @@ const B = () => G.idx;
 function near(n) { return Math.abs(fated.idx - G.idx) <= n; }
 function miss(msg = '…伝わらなかったみたい') {
   if (!near(5)) { toast('遠すぎて気づいてもらえない', 900); return; }
-  G.heart--; sfx.bad(); toast(msg, 1000); hud();
-  if (G.heart <= 0) lose('彼女は戸惑って、去っていった。');
+  G.heart--; sfx.bad(); toast(msg, 1000); hud(); hurtFlash();
+  if (G.heart <= 0) lose('彼女は戸惑って、去っていった。', 'heart');
 }
 function win() {
   if (G.endT >= 0) return;
@@ -993,11 +1050,24 @@ function win() {
   const c = boy.root.position;
   petalData.forEach(d => { d.p.set(c.x + (Math.random() - 0.5) * 6, c.y + Math.random() * 6 + 1, c.z + (Math.random() - 0.5) * 6); d.v.set((Math.random() - 0.5) * 0.4, -0.4 - Math.random() * 0.4, (Math.random() - 0.5) * 0.4); });
 }
-function lose(msg) {
+// ゲームオーバー：理由をはっきり表示し、彼女が去っていく後ろ姿を見送る
+const LOSE_CAUSE = { time: '時間切れ', heart: 'ハートが尽きた', gone: '見失った' };
+function lose(msg, cause = 'gone') {
   if (G.endT >= 0) return;
-  G.result = 'lost'; G.endT = 0; G.lostMsg = msg; sfx.lost();
-  subtitle(msg, 3000);
+  G.result = 'lost'; G.endT = 0; G.lostMsg = msg; G.loseCause = cause; sfx.lost();
+  subtitle(msg, 4200);
+  setExpression(boy, 'sad'); setExpression(fated.p, 'sad');
+  fated.state = 'leave'; fated.dir = fated.baseDir; fated.face = fated.dir; fated.t = 0;
+  $('goCause').textContent = LOSE_CAUSE[cause];
+  $('gameover').classList.remove('hidden');
+  document.body.classList.add('over');
+  $('bars').classList.add('on');
+  $('pads').classList.add('hidden'); $('hud').classList.add('hidden');
+  G.camCut = true;
 }
+// ハートが減った時の画面の赤いフラッシュ
+function hurtFlash() { const f = $('flash'); f.classList.add('on'); clearTimeout(hurtFlash.h); hurtFlash.h = setTimeout(() => f.classList.remove('on'), 120);
+  const h = $('hearts'); h.classList.remove('shake'); void h.offsetWidth; h.classList.add('shake'); }
 function onFatedStep() { // 彼女が一歩進む直前
   const p = fatedDef.pattern;
   if (G.phase !== 'approach') return;
@@ -1083,6 +1153,9 @@ function updateAgent(a, dt) {
     if (a.stopT <= 0) { a.state = 'walk'; a.face = a.dir; }
   } else if (a.state === 'love') {
     a.face = -G.face;
+  } else if (a.state === 'leave') { // 振り返らずに去っていく
+    a.t += dt;
+    if (a.t >= 0.5) { a.t = 0; a.idx += a.dir; a.face = a.dir; }
   }
   // 位置
   const mv = Math.sign(a.idx - a.s) * Math.min(Math.abs(a.idx - a.s), dt / 0.4);
@@ -1119,8 +1192,7 @@ function moveTrait(a) {
 function updatePlay(rdt) {
   const dt = rdt * G.timeScale;
   G.time += rdt;
-  G.tod = Math.min(0.68, G.tod + rdt * 0.0012);
-  setTime(G.tod);
+  setTime(clockHour());
 
   // 主人公
   if (G.stepT < 1) G.stepT = Math.min(1, G.stepT + dt / STEP_DUR);
@@ -1143,7 +1215,7 @@ function updatePlay(rdt) {
     a.p.root.visible = !(G.result === 'love' && Math.abs(a.s - G.idx) < 4);
     if (a.idx < -8 || a.idx > TOTAL + 8) {
       removeAgent(a);
-      const n = makeAgent(randomLook()); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.5 - Math.random() * 0.9;
+      const n = makeAgent(randomLook([fatedDef.look, ...npcs.filter(x => x !== a).map(x => x.look)])); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.6 - Math.random() * 1.2;
       const top = Math.random() < 0.5; placeAgent(n, top ? TOTAL + 6 : -6, top ? -1 : 1);
       npcs[npcs.indexOf(a)] = n;
     }
@@ -1153,7 +1225,7 @@ function updatePlay(rdt) {
   if (!fated && G.phase === 'search') {
     G.fatedT -= dt;
     if (G.fatedT <= 0) {
-      fated = makeAgent({ legs: 0xf0c6a4, ...fatedDef.look }, true);
+      fated = makeAgent({ ...fatedDef.look }, true);
       fated.cad = 0.62; fated.lane = -0.85;
       const top = G.fromTop;
       placeAgent(fated, top ? TOTAL + 5 : -5, top ? -1 : 1);
@@ -1182,8 +1254,10 @@ function updatePlay(rdt) {
     if (G.phase === 'approach' && G.endT < 0) {
       G.left -= rdt;
       approachUpdate(dt);
-      if (G.left <= 0) lose(`${fatedDef.name}の姿は、人混みに消えた。`);
-      if (fated.idx < -9 || fated.idx > TOTAL + 9) lose(`${fatedDef.name}は行ってしまった。`);
+      if (G.left <= 0) lose(`${fatedDef.name}の姿は、人混みに消えた。`, 'time');
+      if (fated.idx < -9 || fated.idx > TOTAL + 9) lose(`${fatedDef.name}は行ってしまった。`, 'gone');
+      // 残り5秒からカウントダウン
+      const sec = Math.ceil(G.left); if (G.left > 0 && sec <= 5 && sec !== G.lastTick) { G.lastTick = sec; sfx.tick(); }
       hud();
     }
     // 見逃した（逃げられた）場合は、反対側から再登場
@@ -1197,7 +1271,7 @@ function updatePlay(rdt) {
   if (G.endT >= 0) {
     G.endT += rdt; G.timeScale = G.result === 'love' ? 0.6 : 1;
     if (G.result === 'love') updatePetals(rdt);
-    if (G.endT > (G.result === 'love' ? 5 : 3)) finish();
+    if (G.endT > (G.result === 'love' ? 5 : 5.5)) finish();
   }
 }
 function startApproach() {
@@ -1242,12 +1316,15 @@ function finish() {
   saveAlbum(fatedDef.id, ok);
   const a = album(); const n = Object.values(a).filter(v => v === 'love').length;
   $('clearTitle').textContent = ok ? '恋愛成就' : 'すれ違いのまま…';
+  $('clearLabel').textContent = ok ? '' : `GAME OVER ─ ${LOSE_CAUSE[G.loseCause] || ''}`;
+  $('clear').classList.toggle('lost', !ok);
+  $('gameover').classList.add('hidden'); document.body.classList.remove('over');
   $('clearmsg').innerHTML = ok
     ? `運命の人　<b>${fatedDef.name}</b>　と結ばれた。<br>タイム ${G.time.toFixed(1)}秒　／　おみくじ ${G.kuji.k}`
-    : `運命の人は　<b>${fatedDef.name}</b>　だった。<br>${G.lostMsg || ''}`;
-  $('kuji').textContent = ok ? '縁結び' : '未練';
+    : `${G.lostMsg || ''}<br>運命の人は　<b>${fatedDef.name}</b>　だった。`;
+  $('kuji').textContent = ok ? '縁結び' : '失恋';
   $('kujitext').innerHTML = ok ? `${fatedDef.hint}<br><small>結ばれた運命の人 ${n} / ${FATED.length}</small>`
-    : `${fatedDef.hint}<br><small>攻略：${fatedDef.how}</small>`;
+    : `${fatedDef.hint}<br><small>次はこうしてみよう：${fatedDef.how}</small>`;
   ['hud', 'pads'].forEach(id => $(id).classList.add('hidden'));
   $('bars').classList.remove('on'); $('subtitle').style.opacity = 0;
   $('clear').classList.remove('hidden');
@@ -1277,6 +1354,13 @@ function updateCamera(dt, now) {
       wantPos = tmpV.set(mx + 0.4 + sway, my + 0.95, mz + 4.2);
       wantLook = tmpL.set(mx, my + 1.15, mz);
       rate = 2;
+    } else if (G.result === 'lost' && fated) {
+      // 失恋：うなだれる主人公の肩越しに、去っていく彼女を見送る（ゆっくり引いていく）
+      const g = fated.p.root.position, away = Math.sign(g.z - b.z) || 1, pull = Math.min(1, G.endT / 5);
+      wantPos = tmpV.set(b.x + 0.7 + pull * 0.6, b.y + 1.6 + pull * 1.4, b.z - away * (1.8 + pull * 2.2));
+      wantLook = tmpL.set(lerp(b.x, g.x, 0.6), lerp(b.y, g.y, 0.6) + 1.2, lerp(b.z, g.z, 0.6));
+      rate = 1.6;
+      boy.head.rotation.x = lerp(boy.head.rotation.x, 0.45, 0.04); // うつむく
     } else if (G.passing && fated) {
       // すれ違い：プレイヤーの向こうを運命の子が通るアングル
       const g = fated.p.root.position;
@@ -1307,13 +1391,13 @@ let last = performance.now();
 function frame(now) {
   const rdt = Math.min(0.05, (now - last) / 1000); last = now;
   if (G.mode === 'play') updatePlay(rdt);
-  else if (G.mode === 'title' || G.mode === 'kuji') setTime(0.4);
+  else setTime(clockHour());
   // BGM の曲調を場面に合わせる
   setMood(G.mode === 'title' ? 'title' : G.mode === 'kuji' ? 'kuji'
     : G.result === 'love' ? 'love' : G.result === 'lost' ? 'lost'
     : G.mode === 'play' && (G.passing || G.phase === 'approach') ? 'fate' : G.mode === 'play' ? 'search' : 'title');
   setSlowmo(G.mode === 'play' && G.passing && !G.result);
-  setNight(G.mode === 'play' ? smooth(0.5, 0.85, G.tod) : 0);
+  setNight(lightsOn);
   const tt = now / 1000;
   swingLanterns.forEach((l, i) => { l.rotation.z = Math.sin(tt * 1.3 + i) * 0.04; });
   if (U.time) U.time.value = tt;
@@ -1322,7 +1406,7 @@ function frame(now) {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-setTime(0.4); updateEnv(1e9);
+setTime(clockHour()); updateEnv(1e9);
 boy.root.visible = false;
 showBest();
 $('loading').classList.add('hidden');

@@ -23,6 +23,12 @@
 </div>
 <button id="mute" aria-label="音のオン・オフ">♪ ON</button>
 <div id="toast"></div>
+<div id="flash"></div>
+<div id="gameover" class="hidden">
+  <div class="go-heart"><span class="l">♥</span><span class="r">♥</span></div>
+  <div class="go-title">GAME OVER</div>
+  <div class="go-cause" id="goCause"></div>
+</div>
 <div id="subtitle"></div>
 
 <div id="pads" class="hidden">
@@ -55,6 +61,7 @@
 </div>
 
 <div id="clear" class="screen hidden">
+  <div class="go-label" id="clearLabel"></div>
   <h1 style="font-size:30px" id="clearTitle"></h1>
   <p id="clearmsg"></p>
   <div class="kuji" id="kuji">大吉</div>
