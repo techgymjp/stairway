@@ -29,7 +29,6 @@
 ## 構成
 - `index.html` / `main.js` / `style.css`：3D版（Three.js。`lib/` に同梱、MIT License）
 - `howto.html`：遊び方
-- `classic.html`：2D版（クラシック）
 - `chars.js`：キャラクター、`audio.js`：BGM・効果音（Web Audio でその場で合成）
 - `data/world.bin` / `data/world.json`：地形・建物・道路の実データ（`tools/build_data.py` で生成）
 
