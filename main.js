@@ -737,35 +737,36 @@ function lookToPerson(l) {
 
 // 運命の女の子 10名
 const FATED = [
-  { id: 'haruka', name: '春香', look: { top: 0xf2efe8, skirt: 0x5d6b8a, hair: 0x3a2a20, longHair: true, clip: 0x9fd0ff, shoes: 0x6b4a3a }, clue: '水色の髪飾り', pattern: 'parallel',
+  { id: 'haruka', move: 'pause', hearts: 5, time: 35, name: '春香', look: { top: 0xf2efe8, skirt: 0x5d6b8a, hair: 0x3a2a20, longHair: true, clip: 0x9fd0ff, shoes: 0x6b4a3a }, clue: '水色の髪飾り', pattern: 'parallel',
     hint: '「歩幅を合わせてくれる人が、好き。」', how: '同じ段に並んで3歩いっしょに歩き、そのままアクション。' },
-  { id: 'mio', name: '澪', look: { top: 0x8a9bb8, skirt: 0x2f3a52, hair: 0x1c1512, bob: true, shoes: 0x222222 }, clue: '黒髪のボブ', pattern: 'still',
+  { id: 'mio', move: 'normal', hearts: 3, time: 25, name: '澪', look: { top: 0x8a9bb8, skirt: 0x2f3a52, hair: 0x1c1512, bob: true, shoes: 0x222222 }, clue: '黒髪のボブ', pattern: 'still',
     hint: '「追いかけられると、逃げたくなる。」', how: 'すれ違った後、3秒その場で動かずに待つ。戻ってきて隣に来たらアクション。' },
-  { id: 'sakura', name: '咲良', look: { top: 0xf0c9c9, skirt: 0xc8b8a0, hair: 0x7a5236, pony: true, clip: 0xff9ab8, shoes: 0xf0f0f0 }, clue: '桃色の髪飾り', pattern: 'drop',
+  { id: 'sakura', move: 'run', hearts: 5, time: 30, name: '咲良', look: { top: 0xf0c9c9, skirt: 0xc8b8a0, hair: 0x7a5236, pony: true, clip: 0xff9ab8, shoes: 0xf0f0f0 }, clue: '桃色の髪飾り', pattern: 'drop',
     hint: '「あれ…何か、落としたかも。」', how: '彼女の落とし物がある段でアクションして拾い、彼女に追いついて（1段以内）アクション。' },
-  { id: 'nagi', name: '凪', look: { top: 0xc9d8e8, skirt: 0x6b8a7a, hair: 0x5a3c28, longHair: true, shoes: 0x8a5a3a }, clue: '若草色のスカート', pattern: 'view',
+  { id: 'nagi', move: 'normal', hearts: 4, time: 35, name: '凪', look: { top: 0xc9d8e8, skirt: 0x6b8a7a, hair: 0x5a3c28, longHair: true, shoes: 0x8a5a3a }, clue: '若草色のスカート', pattern: 'view',
     hint: '「景色の見える場所で、少し立ち止まりたい。」', how: '彼女が踊り場か石段の端で景色を眺めている間に、同じ段へ行ってアクション。' },
-  { id: 'kotone', name: '琴音', look: { top: 0xefe3a8, skirt: 0x3e3a46, hair: 0x2a1d18, pony: true, clip: 0xffd23f, shoes: 0x222222 }, clue: '黄色の髪飾り', pattern: 'ahead',
+  { id: 'kotone', move: 'run', hearts: 4, time: 30, name: '琴音', look: { top: 0xefe3a8, skirt: 0x3e3a46, hair: 0x2a1d18, pony: true, clip: 0xffd23f, shoes: 0x222222 }, clue: '黄色の髪飾り', pattern: 'ahead',
     hint: '「行き先で待っていてくれたら、運命を信じる。」', how: '彼女を追い越して行き先（石段の端）で先に待ち、着いたらアクション。' },
-  { id: 'yui', name: '結衣', look: { top: 0xb89cc8, skirt: 0x5d6b8a, hair: 0x3a2a20, bob: true, clip: 0xffffff, shoes: 0x6b4a3a }, clue: '藤色の上着', pattern: 'glance',
+  { id: 'yui', move: 'pace', hearts: 3, time: 35, name: '結衣', look: { top: 0xb89cc8, skirt: 0x5d6b8a, hair: 0x3a2a20, bob: true, clip: 0xffffff, shoes: 0x6b4a3a }, clue: '藤色の上着', pattern: 'glance',
     hint: '「何度か振り返るのは、気づいてほしいから。」', how: '彼女が振り返った瞬間にアクション。これを3回（振り返っていない時に押すとやり直し）。' },
-  { id: 'chihiro', name: '千尋', look: { top: 0xd6e6c8, skirt: 0x9a7b5c, hair: 0x5a3c28, longHair: true, clip: 0x9be0a8, shoes: 0xf0f0f0 }, clue: '若葉色の髪飾り', pattern: 'behind',
+  { id: 'chihiro', move: 'pause', hearts: 5, time: 35, name: '千尋', look: { top: 0xd6e6c8, skirt: 0x9a7b5c, hair: 0x5a3c28, longHair: true, clip: 0x9be0a8, shoes: 0xf0f0f0 }, clue: '若葉色の髪飾り', pattern: 'behind',
     hint: '「一歩うしろを、そっとついてきて。」', how: '彼女と同じ向きで、ちょうど1段うしろを4歩ついて歩き、アクション。' },
-  { id: 'rin', name: '凛', look: { top: 0x5c6f8a, skirt: 0x2f3a52, hair: 0x1c1512, longHair: true, shoes: 0x222222 }, clue: '紺の装い', pattern: 'again',
+  { id: 'rin', move: 'pace', hearts: 1, time: 30, name: '凛', look: { top: 0x5c6f8a, skirt: 0x2f3a52, hair: 0x1c1512, longHair: true, shoes: 0x222222 }, clue: '紺の装い', pattern: 'again',
     hint: '「もう一度、正面から会えたなら。」', how: '彼女を追い越してから向き直り、正面から向かい合ってすれ違う瞬間（1段以内）にアクション。' },
-  { id: 'hinata', name: '陽向', look: { top: 0xf6f6f6, skirt: 0x8a4a4a, hair: 0x7a5236, bob: true, clip: 0xffd23f, shoes: 0x8a5a3a }, clue: '臙脂のスカート', pattern: 'instant',
+  { id: 'hinata', move: 'normal', hearts: 1, time: 15, name: '陽向', look: { top: 0xf6f6f6, skirt: 0x8a4a4a, hair: 0x7a5236, bob: true, clip: 0xffd23f, shoes: 0x8a5a3a }, clue: '臙脂のスカート', pattern: 'instant',
     hint: '「すれ違う、その一瞬がすべて。」', how: 'すれ違いのスローモーション中、彼女が真横に来た瞬間（1段以内）にアクション。' },
-  { id: 'tsumugi', name: '紬', look: { top: 0xe8dcc8, skirt: 0x6b8a7a, hair: 0x2a1d18, pony: true, clip: 0x9fd0ff, shoes: 0xf0f0f0 }, clue: 'ポニーテール', pattern: 'dance',
+  { id: 'tsumugi', move: 'pace', hearts: 5, time: 30, name: '紬', look: { top: 0xe8dcc8, skirt: 0x6b8a7a, hair: 0x2a1d18, pony: true, clip: 0x9fd0ff, shoes: 0xf0f0f0 }, clue: 'ポニーテール', pattern: 'dance',
     hint: '「楽しい人が好き。上って、下りて、また上って。」', how: '彼女から2段以内で ▲ ▼ ▲ と踏み、続けてアクション。' },
 ];
 
+const MOVE_LABEL = { normal: 'まっすぐ歩く', pause: 'ときどき立ち止まる', run: 'ときどき走り出す', pace: '行ったり来たりする' };
 function makeAgent(look, fated = false) {
   const p = lookToPerson({ legs: 0xf0c6a4, sleeve: null, ...look });
   scene.add(p.root);
   return { p, look, s: 0, idx: 0, dir: -1, cad: 0.6, t: 0, lane: -0.85, state: 'walk', stopT: 0, glance: 0, fated, face: -1 };
 }
 function removeAgent(a) { scene.remove(a.p.root); }
-function placeAgent(a, idx, dir) { a.idx = idx; a.s = idx; a.dir = dir; a.face = dir; a.t = Math.random() * a.cad; }
+function placeAgent(a, idx, dir) { a.idx = idx; a.s = idx; a.dir = dir; a.baseDir = dir; a.face = dir; a.t = Math.random() * a.cad; }
 
 /* =========================================================
    サウンド
@@ -826,7 +827,7 @@ function renderAlbum() {
   const a = album();
   $('album').innerHTML = FATED.map(f => {
     const st = a[f.id];
-    return `<div class="card ${st || ''}"><b>${st ? f.name : '？？？'}</b><span>${st === 'love' ? '♥ 成就' : st === 'met' ? '出会った' : '未遭遇'}</span>${st ? `<small>${f.hint}</small>` : ''}${st === 'love' || st === 'met' ? `<small class="how">攻略：${f.how}</small>` : ''}</div>`;
+    return `<div class="card ${st || ''}"><b>${st ? f.name : '？？？'}</b><span>${st === 'love' ? '♥ 成就' : st === 'met' ? '出会った' : '未遭遇'}</span>${st ? `<small>${f.hint}</small><small class="trait">${MOVE_LABEL[f.move]}／♥${f.hearts}／${f.time}秒</small>` : ''}${st === 'love' || st === 'met' ? `<small class="how">攻略：${f.how}</small>` : ''}</div>`;
   }).join('');
 }
 
@@ -841,7 +842,7 @@ function hud() {
   } else if (G.phase === 'approach') {
     $('who').textContent = fatedDef.name;
     $('timer').textContent = `残り ${Math.max(0, G.left).toFixed(0)}秒`;
-    $('hearts').textContent = '♥'.repeat(G.heart) + '♡'.repeat(MAX_HEART - G.heart);
+    $('hearts').textContent = '♥'.repeat(G.heart) + '♡'.repeat(G.maxHeart - G.heart);
     $('mission').innerHTML = fatedDef.hint + (G.progress ? `　<b>${G.progress}</b>` : '');
   }
 }
@@ -872,7 +873,7 @@ function startGame() {
   Object.assign(G, {
     mode: 'kuji', phase: 'search', idx: 0, prev: 0, stepT: 1, dir: 1, face: 1, jumpT: -1,
     time: 0, timeScale: 1, camCut: true, passing: false, passT: 0, stillT: 0, inputs: [],
-    left: APPROACH_TIME, heart: MAX_HEART, progress: '', cnt: 0, picked: false, endT: -1, result: null,
+    left: APPROACH_TIME, heart: MAX_HEART, maxHeart: MAX_HEART, progress: '', cnt: 0, picked: false, endT: -1, result: null,
     tod: 0.28 + Math.random() * 0.26, fatedT: 4 + Math.random() * 6, fromTop: Math.random() < 0.65, kuji, wave: 0,
   });
   // 通りすがりの女の子たち
@@ -1007,7 +1008,7 @@ function onFatedStep() { // 彼女が一歩進む直前
     G.progress = G.cnt ? `並んで ${Math.min(G.cnt, 3)}歩` : '';
   }
   if (p === 'behind') {
-    G.cnt = (G.idx === fated.idx - fated.dir && G.face === fated.dir) ? G.cnt + 1 : 0;
+    G.cnt = (G.idx === fated.idx - fated.baseDir && G.face === fated.baseDir) ? G.cnt + 1 : 0;
     G.progress = G.cnt ? `うしろを ${Math.min(G.cnt, 4)}歩` : '';
   }
   hud();
@@ -1031,10 +1032,10 @@ function patternAction() {
         if (!f.glanceCounted) { f.glanceCounted = true; G.cnt++; sfx.good(); G.progress = `目が合った ${G.cnt}/3`; hud(); if (G.cnt >= 3) win(); }
       } else { G.cnt = 0; G.progress = ''; miss('タイミングが違ったみたい'); }
       break;
-    case 'behind': if (G.cnt >= 4 && G.idx === f.idx - f.dir) win(); else miss(); break;
+    case 'behind': if (G.cnt >= 4 && G.idx === f.idx - f.baseDir) win(); else miss(); break;
     case 'again': {
-      const ahead = (G.idx - f.idx) * f.dir;
-      if (G.face === -f.dir && ahead >= 0 && ahead <= 1) win(); else miss(); break;
+      const ahead = (G.idx - f.idx) * f.baseDir;
+      if (G.face === -f.baseDir && ahead >= 0 && ahead <= 1) win(); else miss(); break;
     }
     case 'instant': miss('もう、あの瞬間は過ぎてしまった'); break;
     case 'dance': {
@@ -1053,13 +1054,20 @@ function updateAgent(a, dt) {
   // 状態ごとの振る舞い
   if (a.state === 'walk') {
     a.t += dt;
-    if (a.t >= a.cad) {
+    if (a.t >= (a.curCad || a.cad)) {
       a.t = 0;
       if (a.fated) onFatedStep();
       a.idx += a.dir; a.face = a.dir;
+      if (f) moveTrait(a);
       if (!a.fated && Math.random() < 0.04) { a.state = 'pause'; a.stopT = 1.5 + Math.random() * 2; }
       if (a.fated && f === 'view' && a.idx === G.viewIdx) { a.state = 'gaze'; a.stopT = 9; subtitle(`${fatedDef.name}は景色を眺めている`, 2000); }
       if (a.fated && f === 'ahead' && a.idx === G.endIdx) { a.state = 'pause'; a.stopT = 2.0; }
+    }
+    if (f && a.move === 'run') { // 走り出す：6秒周期のうち2秒は駆け足
+      a.mClock += dt; const running = (a.mClock % 6) < 2;
+      a.curCad = running ? 0.26 : a.cad;
+      if (running && !a.wasRunning) subtitle(`${fatedDef.name}が駆け出した！`, 1200);
+      a.wasRunning = running;
     }
   } else if (a.state === 'pause' || a.state === 'gaze') {
     a.stopT -= dt;
@@ -1094,6 +1102,17 @@ function updateAgent(a, dt) {
     a.glance = g;
   } else a.glance = 0;
   a.p.head.rotation.y += ((a.glance ? 1.3 : 0) - a.p.head.rotation.y) * Math.min(1, dt * 10);
+}
+
+// 運命の子の歩き方の癖（すれ違い後）
+function moveTrait(a) {
+  a.stepN++;
+  if (a.move === 'pause' && a.stepN % 5 === 0 && a.state === 'walk') { a.state = 'pause'; a.stopT = 2.2; }
+  if (a.move === 'pace') { // 4段進んで2段戻る
+    a.paceN++;
+    if (a.dir === a.baseDir && a.paceN >= 4) { a.dir = -a.baseDir; a.paceN = 0; }
+    else if (a.dir !== a.baseDir && a.paceN >= 2) { a.dir = a.baseDir; a.paceN = 0; }
+  }
 }
 
 /* =========================================================
@@ -1184,8 +1203,9 @@ function updatePlay(rdt) {
   }
 }
 function startApproach() {
-  G.phase = 'approach'; G.left = APPROACH_TIME; G.cnt = 0; G.progress = ''; G.stillT = 0;
+  G.phase = 'approach'; G.left = fatedDef.time; G.heart = G.maxHeart = fatedDef.hearts; G.cnt = 0; G.progress = ''; G.stillT = 0;
   const p = fatedDef.pattern, f = fated;
+  f.baseDir = f.dir; f.move = fatedDef.move; f.mClock = 0; f.paceN = 0; f.stepN = 0;
   subtitle(`${fatedDef.name}　${fatedDef.hint}`, 4200);
   if (p === 'drop') { dropItem = clamp(f.idx, 1, TOTAL); const q = posAt(dropItem, f.lane); dropMesh.position.set(q.x + 0.4, q.y + 0.02, q.z); dropMesh.visible = true; dropGlow.position.set(q.x, q.y + 0.3, q.z); }
   if (p === 'view') G.viewIdx = f.dir < 0 ? (f.idx > N1 ? N1 : 0) : (f.idx < N1 ? N1 : TOTAL);
@@ -1202,7 +1222,7 @@ function approachUpdate(dt) {
     if (f.state === 'return' && G.stillT < 0.05) { f.state = 'walk'; f.face = f.dir; G.progress = ''; }
   }
   if (p === 'ahead') {
-    const before = (G.endIdx - f.idx) * f.dir > 0;
+    const before = (G.endIdx - f.idx) * f.baseDir > 0;
     if (G.idx === G.endIdx && before && !G.waitedFirst) { G.waitedFirst = true; G.progress = '先回りした'; sfx.good(); }
     if (G.idx !== G.endIdx && f.state !== 'pause') G.waitedFirst = G.waitedFirst && G.idx === G.endIdx;
   }
