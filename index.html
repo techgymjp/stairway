@@ -21,6 +21,7 @@
   </div>
   <div id="mission"></div>
 </div>
+<button id="mute" aria-label="音のオン・オフ">♪ ON</button>
 <div id="toast"></div>
 <div id="subtitle"></div>
 
@@ -38,12 +39,12 @@
   <div class="btns">
     <button class="btn" id="start">石段へ</button>
     <a class="btn sub" href="howto.html" style="text-decoration:none">遊び方</a>
-    <button class="btn sub" id="explore">男坂を自由に見る</button>
   </div>
   <p class="stat" id="best"></p>
   <button class="btn sub" id="albumBtn">縁帳（運命の人 図鑑）</button>
   <div id="albumWrap" class="hidden"><div id="album"></div></div>
   <a class="classic" href="classic.html">2D版（クラシック）で遊ぶ</a>
+  <p class="credit">地形・建物：国土地理院 標高タイル／国土交通省 PLATEAU</p>
 </div>
 
 <div id="kujiScreen" class="screen hidden">
@@ -62,17 +63,6 @@
     <button class="btn" id="retry">もう一度</button>
     <button class="btn sub" id="totitle">タイトルへ</button>
   </div>
-</div>
-
-<div id="explorePanel" class="hidden">
-  <div class="presets">
-    <button data-v="top">上から見下ろす</button>
-    <button data-v="bottom">下から見上げる</button>
-    <button data-v="side">横から</button>
-    <button data-v="shrine">社殿</button>
-  </div>
-  <label>時刻 <input type="range" id="tod" min="0" max="1" step="0.001" value="0.3"></label>
-  <button id="exitExplore" class="sub">戻る</button>
 </div>
 
 <div id="loading">読み込み中…</div>
