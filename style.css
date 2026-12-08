@@ -153,3 +153,6 @@ body:not([data-mode=play]) #mute{top:10px}
   #clear .kujitext{font-size:12px;margin:4px 0}
   #clear .btn.share{margin-top:0}
 }
+/* おみくじ画面：結果の札・文と「石段へ」ボタンの間をあける */
+#kujiScreen .kujilines{margin:6px 0 22px}
+@media (max-height:600px){#kujiScreen .kujilines{margin:4px 0 14px}}
