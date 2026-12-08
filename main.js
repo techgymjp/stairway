@@ -550,6 +550,34 @@ function cityMat(f) {
   };
   windowMats.push(m); return m;
 }
+// 坂の上から道の先に見える、三角帽子（とんがり屋根）の建物。PLATEAU では平らな箱なので、写真に合わせて作り直す
+const TOWER = { x: 26.95, z: 320.33, ang: 82.1 * Math.PI / 180, L: 20.1, W: 10.75, y0: 12.5, y1: 45.7 };
+function inTower(pos, i) {
+  const dx = pos[i * 3] - TOWER.x, dz = pos[i * 3 + 2] - TOWER.z;
+  return Math.hypot(dx, dz) < 12.5 && pos[i * 3 + 1] > TOWER.y0 - 1;
+}
+{
+  const T = TOWER, g = new THREE.Group();
+  g.position.set(T.x, 0, T.z); g.rotation.y = -T.ang; scene.add(g);
+  const f = facade('#e8c04a', 1);
+  const wallTex = f.map.clone(); wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping; wallTex.repeat.set(2, 2.6); wallTex.needsUpdate = true;
+  const lit = f.emissive.clone(); lit.wrapS = lit.wrapT = THREE.RepeatWrapping; lit.repeat.copy(wallTex.repeat); lit.needsUpdate = true;
+  const wall = new THREE.MeshStandardMaterial({ map: wallTex, emissiveMap: lit, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.85 }); windowMats.push(wall);
+  const plain = new THREE.MeshStandardMaterial({ color: 0xe2b840, roughness: 0.85 });
+  const roof = new THREE.MeshStandardMaterial({ color: 0x6a2616, roughness: 0.8, flatShading: true });
+  const signTex2 = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#f6f4ee'; c.fillRect(0, 0, w, h); c.fillStyle = '#8a7a50'; c.font = 'bold 30px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('MANSION', w / 2, h / 2); });
+  const sign = new THREE.MeshStandardMaterial({ map: signTex2, roughness: 0.7 });
+  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const yb = T.y0, yTop = T.y1 - 3;                // 本体の上端
+  add(new THREE.BoxGeometry(T.L, yTop - yb, T.W), [wall, wall, plain, plain, wall, wall], 0, (yb + yTop) / 2, 0);
+  // 道の側（坂の上から見える正面）の端に、細い塔屋とその上の四角錐の屋根
+  const S = 8.2, tx = -T.L / 2 + S / 2 + 0.3, h1 = 4.6;
+  add(new THREE.BoxGeometry(S, h1, S), plain, tx, yTop + h1 / 2, 0);
+  add(new THREE.BoxGeometry(0.06, 2.0, S * 0.8), sign, tx - S / 2 - 0.04, yTop + h1 * 0.55, 0); // 正面の白い看板
+  add(new THREE.BoxGeometry(S + 0.8, 0.35, S + 0.8), plain, tx, yTop + h1 + 0.17, 0);            // 軒
+  const cone = add(new THREE.ConeGeometry((S + 0.6) * Math.SQRT1_2, 6.2, 4), roof, tx, yTop + h1 + 0.35 + 3.1, 0);
+  cone.rotation.y = Math.PI / 4;
+}
 {
   const q = arr('bldPos'), mm = WJ.bldPos, nV = mm.shape[0];
   const pos = new Float32Array(nV * 3);
@@ -574,6 +602,7 @@ function cityMat(f) {
   const lists = [[], [], []];
   for (let t = 0; t < idx.length; t += 3) {
     const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+    if (inTower(pos, a) && inTower(pos, b) && inTower(pos, c)) continue; // 三角帽子の建物は別に作る
     lists[grp(cat[a])].push(a, b, c);
     const nyA = pos[b * 3 + 1] - pos[a * 3 + 1], nyB = pos[c * 3 + 1] - pos[a * 3 + 1];
     if (Math.abs(nyA) < 0.05 && Math.abs(nyB) < 0.05) occAdd(pos[a * 3], pos[a * 3 + 2], pos[b * 3], pos[b * 3 + 2], pos[c * 3], pos[c * 3 + 2]);
