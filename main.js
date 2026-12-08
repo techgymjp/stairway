@@ -1388,8 +1388,9 @@ function patternAction() {
       break;
     case 'behind': if (G.cnt >= 4 && G.idx === f.idx - f.baseDir) win(); else miss(); break;
     case 'again': {
+      // 一度追い越してから向き直り、正面から向かい合ったときだけ（すれ違った直後に同じ段で向かい合っただけでは成就しない）
       const ahead = (G.idx - f.idx) * f.baseDir;
-      if (G.face === -f.baseDir && ahead >= 0 && ahead <= 1) win(); else miss(); break;
+      if (G.overtook && G.face === -f.baseDir && ahead >= 0 && ahead <= 1) win(); else miss(); break;
     }
     case 'instant': miss(t('miss.instant')); break;
     case 'dance': {
@@ -1571,6 +1572,7 @@ function startApproach() {
   if (p === 'drop') { dropItem = clamp(f.idx, 1, TOTAL); const q = posAt(dropItem, f.lane); dropMesh.position.set(q.x + 0.4, q.y + 0.02, q.z); dropMesh.visible = true; dropGlow.position.set(q.x, q.y + 0.3, q.z); }
   if (p === 'view') G.viewIdx = f.dir < 0 ? (f.idx > N1 ? N1 : 0) : (f.idx < N1 ? N1 : TOTAL);
   if (p === 'ahead') { G.endIdx = f.dir < 0 ? 0 : TOTAL; G.waitedFirst = false; }
+  G.overtook = false;
   if (p === 'parallel' || p === 'behind') f.cad = 0.8;
   if (p === 'again' || p === 'ahead') f.cad = 0.75;
   if (p === 'dance' || p === 'glance') f.cad = 0.9;
@@ -1588,6 +1590,12 @@ function approachUpdate(dt) {
     if (G.idx !== G.endIdx && f.state !== 'pause') G.waitedFirst = G.waitedFirst && G.idx === G.endIdx;
   }
   if (p === 'dance' && near(2) && f.state === 'walk') { f.state = 'pause'; f.stopT = 3; }
+  if (p === 'again') {
+    // 彼女と同じ向きに歩いて、彼女より先（1 段以上前）に出たら「追い越した」。また前に出られたら取り消し
+    const ahead = (G.idx - f.idx) * f.baseDir;
+    if (!G.overtook && ahead >= 1 && G.face === f.baseDir) { G.overtook = true; G.progress = t('prog.over'); sfx.good(); hud(); }
+    else if (G.overtook && ahead < 0) { G.overtook = false; G.progress = ''; hud(); }
+  }
 }
 function updatePetals(dt) {
   const o = new THREE.Object3D();
