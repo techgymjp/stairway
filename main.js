@@ -554,10 +554,14 @@ function cityMat(f) {
   for (let t = 0; t < idx.length; t += 3) { const a = find(idx[t]), b = find(idx[t + 1]); if (b !== a) par[b] = a; const c = find(idx[t + 2]); if (c !== a) par[c] = a; }
   const CAT = [0xece6da, 0xe4e2dc, 0xdcd2c2, 0xd4d8dc, 0xc6cfd9, 0xdcd4c4, 0xb89c7c, 0xd6d1c8].map(c => new THREE.Color(c));
   const TONE = [0xffffff, 0xffffff, 0xfff4e2, 0xeef4fb, 0xbcd4f0, 0xf2cfae, 0xe2b39a, 0xe8e8e8, 0xe4ead6, 0xf7e7c2, 0xcfd7e3, 0xb7c0cc].map(c => new THREE.Color(c));
+  const PAINT = [0xf6e7b8, 0xd9866a, 0xb5654c, 0x9cc9ea, 0xa8dcc6, 0xf3ad9c, 0xf5e08a, 0xc4b4e4, 0xe6cfa6, 0x6fb3b0,
+    0xf4f2ec, 0xf0f0ea, 0xcfd4da, 0xe9a35f, 0x8fb2d8, 0xf7c9d4, 0xb9d98f, 0x8a6a58].map(c => { const k = new THREE.Color(c), h = {}; k.getHSL(h); return h.s > 0.2 ? k.offsetHSL(0, 0.18, -0.06) : k; });
   const col = new Uint8Array(nV * 3), cc = new THREE.Color();
   for (let i = 0; i < nV; i++) {
     const r = find(i), hsh = (r * 2654435761) >>> 0;
-    cc.copy(CAT[cat[i]] || CAT[7]).multiply(TONE[hsh % TONE.length]).multiplyScalar(0.9 + (hsh >>> 8) % 20 / 100);
+    // 建物ごとにカラフルな外壁（白・グレーも少し混ぜる）。石段のすぐそばは落ち着いた色のまま
+    const px = pos[i * 3], pz = pos[i * 3 + 2], near = 1 - smooth(14, 30, Math.hypot(px, pz - ZEND / 2));
+    cc.copy(PAINT[hsh % PAINT.length]).lerp(CAT[cat[i]] || CAT[7], near * 0.7).multiplyScalar(0.92 + (hsh >>> 8) % 16 / 100);
     col[i * 3] = Math.min(255, cc.r * 255); col[i * 3 + 1] = Math.min(255, cc.g * 255); col[i * 3 + 2] = Math.min(255, cc.b * 255);
   }
   // 用途ごとに外観（窓の並び）を分ける：戸建て・集合住宅・ビル
@@ -1539,14 +1543,17 @@ function updateCamera(dt, now) {
       wantPos = tmpV.set(b.x - 0.15, b.y + 1.9, b.z + 3.4);
       wantLook = tmpL.set(b.x * 0.4, b.y + 2.0, b.z - 6);
     } else {
-      // 下る：石段の中央（手すりのすぐ左）から、石段の下からまっすぐ奥へ続く道と街並みを見通す（目線はほぼ水平）
-      wantPos = tmpV.set(-0.38, b.y + 1.75, b.z - 2.8);
-      wantLook = tmpL.set(0.6, b.y - 1.8, b.z + 40);
+      // 下る：通行人側（中央の手すりの左）から、石段の下からまっすぐ奥へ続く道と街並みを見通す（目線はほぼ水平）
+      const cz = b.z - 3.6, cy = Math.max(b.y + 1.4, noseY(cz) + 1.55); // 後ろの段に埋まらない高さ
+      wantPos = tmpV.set(-1.0, cy, cz);
+      wantLook = tmpL.set(6.0, cy - 6.5, b.z + 40);
     }
     if (G.camCut) { camPos.copy(wantPos); camLook.copy(wantLook); G.camCut = false; }
     else { const k = 1 - Math.exp(-rate * dt); camPos.lerp(wantPos, k); camLook.lerp(wantLook, k); }
   }
   camera.position.copy(camPos); camera.lookAt(camLook);
+  // カメラのすぐそばを通る通行人は、視界をふさがないよう見えなくする
+  for (const a of npcs) { const q = a.p.root.position; a.p.root.visible = Math.hypot(q.x - camPos.x, q.z - camPos.z) > 2.4 || camPos.y - q.y > 2.4; }
   placeSun(G.mode === 'title' || G.mode === 'kuji' ? new THREE.Vector3(0, YT * 0.5, ZEND * 0.5) : boy.root.position);
 }
 
