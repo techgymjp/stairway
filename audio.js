@@ -19,7 +19,8 @@ export function initAudio() {
   ambBus = ac.createGain(); ambBus.gain.value = 0.35; ambBus.connect(master);
   startCityHum();
   nextBarTime = ac.currentTime + 0.1;
-  timer = setInterval(schedule, 120);
+  timer = setInterval(schedule, 120); // 先に作った音のデータがないときだけ、その場で合成して鳴らす
+  updateMusic();
   ambT = setInterval(ambience, 1000);
 }
 // アプリが裏に回ったときや全画面広告の表示中は音を止める
@@ -32,7 +33,7 @@ export function toggleMute() {
   if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ac.currentTime, 0.05);
   return muted;
 }
-export function setMood(m) { if (m === mood) return; mood = m; bar = 0; }
+export function setMood(m) { if (m === mood) return; mood = m; bar = 0; updateMusic(); }
 export function setSlowmo(on) { // すれ違いのスローモーション中は音をこもらせる
   if (!ac) return; musicFilter.frequency.setTargetAtTime(on ? 900 : 18000, ac.currentTime, on ? 0.15 : 0.4);
 }
@@ -87,6 +88,7 @@ const PENTA = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81];   // ヨナ抜き長音�
 let melSeed = 7;
 const mrand = () => (melSeed = (melSeed * 16807) % 2147483647) / 2147483647;
 function schedule() {
+  if (pre.ready) return;
   if (!ac || muted && mood !== 'x') { if (ac) nextBarTime = Math.max(nextBarTime, ac.currentTime); }
   while (ac && nextBarTime < ac.currentTime + 0.6) { playBar(nextBarTime, bar); nextBarTime += barLen(); bar++; }
 }
@@ -167,7 +169,7 @@ function crow(t) {
 
 /* ---------- 効果音 ---------- */
 const now = () => ac ? ac.currentTime : 0;
-export const sfx = {
+const SYNTH = {
   step() { if (!ac) return; const t = now(); noise(t, 0.05, 0.25, 900 + Math.random() * 500, 1.2); noise(t, 0.03, 0.12, 2800, 2); },
   act() { if (!ac) return; const t = now(); noise(t, 0.12, 0.08, 1800, 0.8); piano(t, 79, 0.06, 0.4, sfxBus); },
   good() { if (!ac) return; const t = now(); bell(t, 84, 0.12, sfxBus); bell(t + 0.09, 91, 0.1, sfxBus); },
@@ -189,4 +191,69 @@ export const sfx = {
   },
   tick() { if (!ac) return; noise(now(), 0.02, 0.15, 3000, 4); },
   click() { if (!ac) return; noise(now(), 0.02, 0.12, 2400, 3); },
+};
+
+/* ---------- 音のデータを先に作っておく ----------
+   その場で合成すると、描画が重いときに予約が間に合わず音が途切れるので、
+   読み込み中に BGM（場面ごとに 8 小節のループ）と効果音を OfflineAudioContext で音のデータにしておき、
+   ゲーム中はそれを再生するだけにする */
+const pre = { ready: false, music: {}, sfx: {} };
+const SR = 44100, LOOP_BARS = 8;
+const SFX_LEN = { step: 0.25, act: 0.6, good: 2.4, bad: 1.0, pick: 2.4, fate: 3.4, love: 3.6, lost: 3.2, kuji: 2.4, tick: 0.12, click: 0.12 };
+const SFX_VARIANTS = { step: 4, kuji: 2 };
+function renderWith(len, fn) {
+  const oc = new OfflineAudioContext(1, Math.ceil(len * SR), SR);
+  const out = oc.createGain(); out.connect(oc.destination);
+  const saved = [ac, musicBus, sfxBus, mood];
+  ac = oc; musicBus = out; sfxBus = out;
+  try { fn(); } finally { [ac, musicBus, sfxBus, mood] = saved; }
+  return oc.startRendering();
+}
+async function renderLoop(m) {
+  const saved = mood; mood = m; const bl = barLen(); mood = saved;
+  const loopLen = Math.round(bl * LOOP_BARS * SR), tail = 3;
+  const buf = await renderWith(bl * LOOP_BARS + tail, () => { mood = m; for (let i = 0; i < LOOP_BARS; i++) playBar(i * bl, i); });
+  // ループの終わりからはみ出した余韻を頭に重ねて、つなぎ目なしで繰り返せるようにする
+  const src = buf.getChannelData(0), out = new AudioBuffer({ length: loopLen, numberOfChannels: 1, sampleRate: SR }), d = out.getChannelData(0);
+  d.set(src.subarray(0, loopLen));
+  for (let i = loopLen; i < src.length; i++) d[i - loopLen] += src[i];
+  return out;
+}
+let preloading = null;
+export function preloadAudio() {
+  if (preloading) return preloading;
+  if (typeof OfflineAudioContext === 'undefined') return (preloading = Promise.resolve());
+  preloading = (async () => {
+    try {
+      const jobs = [];
+      for (const m of Object.keys(PROG)) jobs.push(renderLoop(m).then(b => { pre.music[m] = b; }));
+      for (const [k, len] of Object.entries(SFX_LEN)) {
+        pre.sfx[k] = [];
+        for (let v = 0; v < (SFX_VARIANTS[k] || 1); v++) jobs.push(renderWith(len, () => SYNTH[k]()).then(b => pre.sfx[k].push(b)));
+      }
+      await Promise.all(jobs);
+      pre.ready = true;
+      if (ac) { nextBarTime = Infinity; updateMusic(); }
+    } catch (e) { console.warn('audio preload failed', e); }
+  })();
+  return preloading;
+}
+// BGM：場面が変わったら、今のループをすっとフェードアウトして次のループを頭から鳴らす
+let cur = null, curMood = null;
+function updateMusic() {
+  if (!ac || !pre.ready || mood === curMood) return;
+  const buf = pre.music[mood] || pre.music.search;
+  const t = ac.currentTime;
+  if (cur) { cur.g.gain.setTargetAtTime(0, t, 0.25); cur.src.stop(t + 1.6); }
+  const src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; src.loop = true; src.connect(g).connect(musicBus); src.start(t + 0.05);
+  cur = { src, g }; curMood = mood;
+}
+function playBuf(b, bus) { const s = ac.createBufferSource(); s.buffer = b; s.connect(bus); s.start(); }
+export const sfx = {};
+for (const k of Object.keys(SYNTH)) sfx[k] = () => {
+  if (!ac) return;
+  const list = pre.sfx[k];
+  if (pre.ready && list && list.length) playBuf(list[(Math.random() * list.length) | 0], sfxBus);
+  else SYNTH[k]();
 };

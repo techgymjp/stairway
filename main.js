@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Sky } from './lib/Sky.js';
 import { makePerson, animPerson, setExpression, setCelLight } from './chars.js';
-import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx, suspendAudio, resumeAudio } from './audio.js';
+import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx, suspendAudio, resumeAudio, preloadAudio } from './audio.js';
 import { t, fd, lang, applyI18n, setLang } from './i18n.js';
 import { Ads } from './ads.js';
 
@@ -12,8 +12,9 @@ const $ = id => document.getElementById(id);
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const plugin = name => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
 // シェアするときに添える URL（Web 版のゲーム）
-const SHARE_URL = 'https://techgymjp.github.io/stairway/';
+const SHARE_URL = 'https://techgym.jp/column/claude-code-game-stairway/';
 applyI18n();
+const audioReady = preloadAudio(); // 地形データの読み込みと並行して、BGM・効果音のデータを作っておく
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -1579,6 +1580,7 @@ function frame(now) {
 setTime(clockHour()); updateEnv(1e9);
 boy.root.visible = false;
 showBest();
+await Promise.race([audioReady, new Promise(r => setTimeout(r, 10000))]); // 音のデータができてから始める（念のため最大 10 秒）
 $('loading').classList.add('hidden');
 if (location.hash === '#howto') openHowto(); // 以前の howto.html から来たとき
 syncBanner();
