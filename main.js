@@ -81,9 +81,9 @@ const concreteTex = (base, rep) => canvasTex(512, 512, (g, w, h) => {
   g.strokeStyle = 'rgba(30,30,30,.25)'; g.lineWidth = 1;
   for (let i = 0; i < 6; i++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (Math.random() - .5) * 40; y += Math.random() * 25; g.lineTo(x, y); } g.stroke(); }
 }, rep);
-const treadTex = concreteTex('#b4b4ae', [3.4 / 1.2, 0.3 / 1.2]);
-const landingTex = concreteTex('#b4b4ae', [3.4 / 1.2, 2.0 / 1.2]);
-const riserTex = concreteTex('#8b8c88', [3.4 / 1.2, 0.17 / 1.2]);
+const treadTex = concreteTex('#b4b4ae', [5.6 / 1.2, 0.3 / 1.2]);
+const landingTex = concreteTex('#b4b4ae', [5.6 / 1.2, 2.0 / 1.2]);
+const riserTex = concreteTex('#8b8c88', [5.6 / 1.2, 0.17 / 1.2]);
 const sideTex = concreteTex('#8d8e8a', [2, 2]);
 const parapetTex = concreteTex('#9c9d98', [1, 0.3]);
 
@@ -103,6 +103,27 @@ const stoneTex = canvasTex(512, 512, (g, w, h) => {
   blotch(g, w, h, 30, 'rgba(60,90,40,.18)', 60);
   blotch(g, w, h, 30, 'rgba(20,20,20,.15)', 60);
   speckle(g, w, h, 12000, 0.3);
+}, [1, 1]);
+// 右の石垣：黒っぽい割石（大きさ・形のそろわない石を目地で積んだもの）
+const rockTex = canvasTex(512, 512, (g, w, h) => {
+  g.fillStyle = '#2e2e2c'; g.fillRect(0, 0, w, h);
+  let y = -10;
+  while (y < h) {
+    const rh = 44 + Math.random() * 40; let x = -Math.random() * 70;
+    while (x < w) {
+      const bw = 50 + Math.random() * 90, v = 70 + Math.random() * 40 | 0, j = () => (Math.random() - 0.5) * 14;
+      g.fillStyle = `rgb(${v},${v},${v - 3})`;
+      g.beginPath(); g.moveTo(x + 4 + j(), y + 4 + j()); g.lineTo(x + bw * 0.5 + j(), y + 2 + j()); g.lineTo(x + bw - 4 + j(), y + 5 + j());
+      g.lineTo(x + bw - 3 + j(), y + rh * 0.5 + j()); g.lineTo(x + bw - 5 + j(), y + rh - 4 + j()); g.lineTo(x + 5 + j(), y + rh - 3 + j()); g.lineTo(x + 3 + j(), y + rh * 0.5 + j()); g.closePath(); g.fill();
+      // 石の凹凸の陰影
+      const gr = g.createLinearGradient(x, y, x + bw * 0.3, y + rh); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(0,0,0,.22)');
+      g.fillStyle = gr; g.fill();
+      x += bw;
+    }
+    y += rh;
+  }
+  blotch(g, w, h, 18, 'rgba(70,90,50,.16)', 70);
+  speckle(g, w, h, 16000, 0.35, 0, 200);
 }, [1, 1]);
 const asphaltTex = canvasTex(512, 512, (g, w, h) => {
   g.fillStyle = '#505155'; g.fillRect(0, 0, w, h);
@@ -191,6 +212,18 @@ const plaqueTex = canvasTex(128, 256, (g, w, h) => {
   g.strokeStyle = '#c8a24a'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12);
   g.fillStyle = '#e8c463'; g.font = 'bold 50px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   ['須', '賀', '神', '社'].forEach((c, i) => g.fillText(c, w / 2, 40 + i * 58));
+});
+// 坂下の石碑「須賀神社」（御影石に彫った文字）
+const monumentTex = canvasTex(160, 800, (g, w, h) => {
+  g.fillStyle = '#a7a59e'; g.fillRect(0, 0, w, h);
+  blotch(g, w, h, 30, 'rgba(60,60,55,.18)', 50); blotch(g, w, h, 12, 'rgba(90,110,70,.15)', 40);
+  speckle(g, w, h, 9000, 0.45, 30, 230);
+  g.font = 'bold 118px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  ['須', '賀', '神', '社'].forEach((c, i) => {
+    const y = 120 + i * 150;
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillText(c, w / 2 + 3, y + 3);   // 彫りの縁のハイライト
+    g.fillStyle = '#3e3c37'; g.fillText(c, w / 2, y);
+  });
 });
 const temariTex = canvasTex(256, 128, (g, w, h) => {
   g.fillStyle = '#c8202a'; g.fillRect(0, 0, w, h);
@@ -283,7 +316,7 @@ function arr(k) {
 /* =========================================================
    男坂（石段）：実測に合わせ 45 段・高低差 約7.4m、最上部手前に踊り場
    ========================================================= */
-const R = 0.165, T = 0.30, LD = 1.8, N1 = 39, N2 = 6, TOTAL = N1 + N2, SW = 4.4; // 幅は PLATEAU 道路面（約4.7m）に合わせる
+const R = 0.165, T = 0.30, LD = 1.8, N1 = 39, N2 = 6, TOTAL = N1 + N2, SW = 5.6; // 石段の幅（写真で見た広さに合わせて、PLATEAU の道路面より少し広く）
 const treads = [];
 { let z = 0, y = 0;
   for (let i = 1; i <= TOTAL; i++) { const d = i === N1 ? LD : T; y += R; treads.push({ zf: z, zb: z - d, y, zc: z - d / 2, d }); z -= d; } }
@@ -297,7 +330,7 @@ function stairY(z) {
 // 標高データ（5m メッシュ）を石段・坂上・坂下の実寸に馴染ませる
 function fixH(x, z, h) {
   const ax = Math.abs(x);
-  if (z >= ZEND && z < 0 && ax <= 4.5) return Math.min(h, stairY(z) - 0.5);
+  if (z >= ZEND && z < 0 && ax <= SW / 2 + 2.6) return Math.min(h, stairY(z) - 0.5);
   if (z >= 0) return lerp(h, 0, (1 - smooth(5, 14, ax)) * (1 - smooth(3, 12, z)));
   if (z < ZEND) return lerp(h, YT, (1 - smooth(5, 14, ax)) * (1 - smooth(2, 10, ZEND - z)));
   return h;
@@ -415,24 +448,22 @@ const curbMat = worldUV(new THREE.MeshStandardMaterial({ map: parapetTex, side: 
 const stoneMat2 = worldUV(new THREE.MeshStandardMaterial({ map: stoneTex, side: THREE.DoubleSide, roughness: 0.95 }), 4, 4);
 const concMat2 = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0xd6d4cf, side: THREE.DoubleSide, roughness: 0.95 }), 3, 3);
 const mossMat = worldUV(new THREE.MeshStandardMaterial({ map: gravelTex, color: 0x8fa07a, side: THREE.DoubleSide, roughness: 1 }), 6, 6);
-const RIGHT_TOP = 1.0, RIGHT_X1 = SW / 2 + 2.8;
+// 右側（写真どおり）：手前は石段に沿って斜めに上がるコンクリートの擁壁、その奥に一段高い割石の石垣。
+// 石垣の上は植え込みと金属の柵、坂の上の方には奉納提灯の棚
+const rockMat = worldUV(new THREE.MeshStandardMaterial({ map: rockTex, side: THREE.DoubleSide, roughness: 1 }), 3.2, 3.2);
+const smoothConc = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0xb9b8b2, side: THREE.DoubleSide, roughness: 0.85 }), 4, 4);
+const CONC_TOP = 1.1, CONC_X1 = SW / 2 + 0.75, RIGHT_TOP = 2.7, RIGHT_X1 = SW / 2 + 3.2;
 for (const sd of [-1, 1]) slopeWall(sd * SW / 2, sd * (SW / 2 + 0.22), 0.14, curbMat, curbMat);
-slopeWall(SW / 2 + 0.22, RIGHT_X1, RIGHT_TOP, stoneMat2, mossMat);           // 右：石垣（上は植え込み）
+slopeWall(SW / 2 + 0.22, CONC_X1, CONC_TOP, smoothConc, smoothConc);      // 右手前：コンクリートの擁壁
+slopeWall(CONC_X1, RIGHT_X1, RIGHT_TOP, rockMat, mossMat);                 // 右奥：割石の石垣（上は植え込み）
+// 擁壁の途中のコンクリートの張り出し（上面は石段と同じ傾き）
+{ const za = treads[13].zf, zb = treads[19].zb;
+  slopeWall(SW / 2 + 0.22, CONC_X1 + 0.15, 2.1, smoothConc, smoothConc, za, zb); }
+// 石垣の上の金属の柵（石段に沿って斜め）
+{ const x = CONC_X1 + 0.12, pts = railPoints(x, RIGHT_TOP + 1.0), lo = railPoints(x, RIGHT_TOP + 0.5);
+  for (let i = 0; i < pts.length - 1; i++) { cylBetween(pts[i], pts[i + 1], 0.018, M.steel); cylBetween(lo[i], lo[i + 1], 0.014, M.steel); }
+  for (let z = 0.4; z > ZEND; z -= 1.4) cylBetween(new THREE.Vector3(x, noseY(z) + RIGHT_TOP, z), new THREE.Vector3(x, noseY(z) + RIGHT_TOP + 1.0, z), 0.016, M.steel); }
 slopeWall(-SW / 2 - 0.22, -SW / 2 - 0.5, 1.15, concMat2, concMat2);          // 左：コンクリートの塀
-// 坂上の奉納提灯の棚（右手、横に三段）
-{
-  const geo = new THREE.CylinderGeometry(0.16, 0.16, 0.46, 18, 1, true);
-  const list = [];
-  const z0 = treads[N1 - 6].zf, z1 = ZEND + 0.2, xr = SW / 2 + 0.95;
-  for (let row = 0; row < 3; row++) for (let z = z0; z > z1; z -= 0.42) list.push(new THREE.Vector3(xr, YT + 1.35 + row * 0.62, z));
-  const im = new THREE.InstancedMesh(geo, M.lantern, list.length);
-  const o = new THREE.Object3D();
-  list.forEach((p, i) => { o.position.copy(p); o.rotation.y = Math.PI / 2 + (i % 3) * 0.2; o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-  im.castShadow = true; scene.add(im);
-  for (let row = 0; row < 3; row++) box(0.05, 0.05, z0 - z1, M.wood, xr, YT + 1.62 + row * 0.62, (z0 + z1) / 2);
-  for (let z = z0; z >= z1 - 0.01; z -= (z0 - z1) / 3) box(0.08, 2.4, 0.08, M.wood, xr, YT + 1.2, z);
-}
-
 /* =========================================================
    地形・建物・道路（実データ）
    ========================================================= */
@@ -649,19 +680,17 @@ for (const i of [3, 9, 15, 23, 29, 35]) {
   box(1.8, 0.48, 0.06, M.sign, 0, YT + 5.0, z, scene, false);
   box(0.06, 0.6, 0.06, M.steel, -0.8, YT + 4.9, z); box(0.06, 0.6, 0.06, M.steel, 0.8, YT + 4.9, z);
 }
-// 擁壁沿いの奉納提灯（インスタンス）
+// 石垣の上の奉納提灯の棚（坂の上の方。金属の枠に何段も吊るす）
 {
   const sGeo = new THREE.CylinderGeometry(0.15, 0.15, 0.4, 16, 1, true);
-  const list = [];
-  for (let z = -0.5; z > ZEND + 0.3; z -= 0.45) for (const h of [2.6, 3.1]) list.push(new THREE.Vector3(SW / 2 + 0.55, Math.max(groundAt(z), 0) + h + YT * 0.0 + (YT + 1.0 - groundAt(z)) * 0.0 + 1.2, z));
-  // 高さは擁壁上部基準で並べる
-  list.forEach(p => { p.y = groundAt(p.z) + (p.y - groundAt(p.z)); });
+  const list = [], xr = CONC_X1 + 0.55, zA = treads[16].zf, zB = ZEND + 0.3;
+  for (let z = zA; z > zB; z -= 0.42) for (const h of [0.75, 1.3, 1.85, 2.4]) list.push(new THREE.Vector3(xr, noseY(z) + RIGHT_TOP + h, z));
   const im = new THREE.InstancedMesh(sGeo, M.smallLantern, list.length);
   const o = new THREE.Object3D();
   list.forEach((p, i) => { o.position.copy(p); o.rotation.y = Math.PI / 2; o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
   im.castShadow = true; scene.add(im);
-  for (let z = -0.5; z > ZEND; z -= 3.0) cylBetween(new THREE.Vector3(SW / 2 + 0.55, groundAt(z), z), new THREE.Vector3(SW / 2 + 0.55, groundAt(z) + 3.6, z), 0.03, M.steel);
-  wire(new THREE.Vector3(SW / 2 + 0.55, 3.55 + 0.2, -0.5), new THREE.Vector3(SW / 2 + 0.55, YT + 3.55 + 0.2, ZEND + 0.3), 0.05, 0x333333);
+  for (let z = zA; z >= zB - 0.01; z -= 2.2) cylBetween(new THREE.Vector3(xr + 0.25, noseY(z) + RIGHT_TOP, z), new THREE.Vector3(xr + 0.25, noseY(z) + RIGHT_TOP + 2.9, z), 0.03, M.steel);
+  for (const h of [1.0, 1.55, 2.1, 2.65]) cylBetween(new THREE.Vector3(xr + 0.12, noseY(zA) + RIGHT_TOP + h, zA), new THREE.Vector3(xr + 0.12, noseY(zB) + RIGHT_TOP + h, zB), 0.018, M.steel);
 }
 
 /* =========================================================
@@ -688,7 +717,7 @@ for (let i = 0, n = 0; i < 400 && n < 16; i++) {
   const x = sr(-40, 40), z = sr(-45, 30);
   if (freeAt(x, z)) { tree(x, z, sr(0.8, 1.3)); n++; }
 }
-for (let i = 2; i < TOTAL; i += 7) { const t = treads[i], x = SW / 2 + 1.6 + sr(0, 0.8); if (!occupied(x, t.zc)) tree(x, t.zc, sr(0.8, 1.1), noseY(t.zc) + RIGHT_TOP - 0.05); }
+for (let i = 2; i < TOTAL; i += 7) { const t = treads[i], x = SW / 2 + 2.3 + sr(0, 0.6); if (i < 16 && !occupied(x, t.zc)) tree(x, t.zc, sr(0.8, 1.1), noseY(t.zc) + RIGHT_TOP - 0.05); }
 // 須賀神社の境内の杜（坂上を右へ）
 for (let i = 0, n = 0; i < 300 && n < 18; i++) {
   const x = 94 + sr(-28, 28), z = -13 + sr(-28, 28);
@@ -804,7 +833,28 @@ scene.add(boy.root);
    位置系
    ========================================================= */
 const PLAZA = 11, BOY_MAX = TOTAL + 3;
-const LANE_BOY = 1.1;
+// 坂下、右の壁の前に立つ石碑「須賀神社」（大きな自然石の台座の上、低い縁石の囲いの中）
+{
+  const x = SW / 2 + 1.05, z = 1.45, gy = meshH(x, z) + 0.02;
+  const stone = new THREE.MeshStandardMaterial({ color: 0xa3a19a, roughness: 0.95, map: concreteTex('#a7a59e', [1, 1]) });
+  const face = new THREE.MeshStandardMaterial({ map: monumentTex, roughness: 0.9 });
+  // 縁石の囲いと砂利
+  const cw = 1.9, cd = 1.6, ch = 0.28;
+  for (const [w, d, ox, oz] of [[cw, 0.14, 0, cd / 2], [cw, 0.14, 0, -cd / 2], [0.14, cd, cw / 2, 0], [0.14, cd, -cw / 2, 0]]) box(w, ch, d, M.side, x + ox, gy + ch / 2, z + oz);
+  box(cw - 0.14, 0.18, cd - 0.14, mossMat, x, gy + 0.09, z, scene, false);
+  // 自然石の台座
+  const rg = new THREE.IcosahedronGeometry(0.62, 1);
+  { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.82 + Math.random() * 0.3; p.setXYZ(i, p.getX(i) * k * 1.15, p.getY(i) * k * 0.55, p.getZ(i) * k); } rg.computeVertexNormals(); }
+  const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x8e8b84, roughness: 1, flatShading: true }));
+  rock.position.set(x, gy + 0.32, z); rock.castShadow = rock.receiveShadow = true; scene.add(rock);
+  // 石柱（正面に「須賀神社」、坂下から見える向き）
+  const H = 2.7, W = 0.46;
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(W, H, W), [stone, stone, stone, stone, face, stone]);
+  pillar.position.set(x, gy + 0.55 + H / 2, z); pillar.rotation.y = -0.12; pillar.castShadow = pillar.receiveShadow = true; scene.add(pillar);
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(W * 0.72, 0.16, 4), stone); cap.rotation.y = Math.PI / 4 - 0.12;
+  cap.position.set(x, gy + 0.55 + H + 0.08, z); cap.castShadow = true; scene.add(cap);
+}
+const LANE_BOY = 0.6; // 中央の手すりのすぐ右（石段の真ん中寄り）
 function posAt(i, lane) {
   if (i <= 0) { const z = 1.3 - i * 0.9; return new THREE.Vector3(lane, groundAt(z), z); }
   if (i <= TOTAL) { const t = treads[i - 1]; return new THREE.Vector3(lane, t.y, t.zc); }
@@ -970,7 +1020,7 @@ function setupGame(retry) {
   // 通りすがりの女の子たち
   for (let i = 0; i < 5; i++) {
     const a = makeAgent(randomLook([fatedDef.look, ...npcs.map(x => x.look)]));
-    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.6 - Math.random() * 1.2;
+    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.6 - Math.random() * 1.6;
     placeAgent(a, 3 + ((Math.random() * (TOTAL - 4)) | 0), Math.random() < 0.5 ? 1 : -1);
     npcs.push(a);
   }
@@ -1052,7 +1102,7 @@ $('albumBtn').onclick = () => $('albumWrap').classList.toggle('hidden');
    バナー：タイトル・遊び方・ポーズ・結果画面だけ（プレイ中は操作ボタンと重なるので出さない）
    全画面広告：プレイ開始・タイトルへ戻る・ポーズからの再開・もう一度 のたびに毎回 */
 let busy = false, paused = false, howtoOpen = false;
-function syncBanner() { Ads.setBanner(!busy && (G.mode === 'title' || G.mode === 'clear' || paused)); }
+function syncBanner() { document.body.dataset.mode = G.mode; Ads.setBanner(!busy && (G.mode === 'title' || G.mode === 'clear' || paused)); }
 async function withInterstitial(fn) {
   if (busy) return;
   busy = true; syncBanner();
@@ -1325,7 +1375,7 @@ function updatePlay(rdt) {
     a.p.root.visible = !(G.result === 'love' && Math.abs(a.s - G.idx) < 4);
     if (a.idx < -8 || a.idx > TOTAL + 8) {
       removeAgent(a);
-      const n = makeAgent(randomLook([fatedDef.look, ...npcs.filter(x => x !== a).map(x => x.look)])); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.6 - Math.random() * 1.2;
+      const n = makeAgent(randomLook([fatedDef.look, ...npcs.filter(x => x !== a).map(x => x.look)])); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.6 - Math.random() * 1.6;
       const top = Math.random() < 0.5; placeAgent(n, top ? TOTAL + 6 : -6, top ? -1 : 1);
       npcs[npcs.indexOf(a)] = n;
     }
@@ -1489,9 +1539,9 @@ function updateCamera(dt, now) {
       wantPos = tmpV.set(b.x - 0.15, b.y + 1.9, b.z + 3.4);
       wantLook = tmpL.set(b.x * 0.4, b.y + 2.0, b.z - 6);
     } else {
-      // 下る：階段の上から下を見る
-      wantPos = tmpV.set(b.x - 0.15, b.y + 2.6, b.z - 3.2);
-      wantLook = tmpL.set(b.x * 0.4, b.y - 1.2, b.z + 6);
+      // 下る：石段の右側（石垣側。通行人の通らない側）から、主人公の肩越しに坂下の道と向こうの街並みを見下ろす
+      wantPos = tmpV.set(SW / 2 - 0.9, b.y + 1.8, b.z - 2.4);
+      wantLook = tmpL.set(0.5, b.y - 1.9, b.z + 16);
     }
     if (G.camCut) { camPos.copy(wantPos); camLook.copy(wantLook); G.camCut = false; }
     else { const k = 1 - Math.exp(-rate * dt); camPos.lerp(wantPos, k); camLook.lerp(wantLook, k); }

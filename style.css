@@ -120,3 +120,36 @@ body.en .btn{letter-spacing:.05em}
 #reward .rbar i{display:block;height:100%;background:#ffcf6b;width:100%}
 .howto main{padding-top:46px}
 body.en .go-label{letter-spacing:.12em}
+/* ---- 小さい画面・横画面への対応 ---- */
+/* 中身が画面より長いときに上側が届かなくならないよう、上下の余白をスペーサーで取り、中身は縮めない */
+.screen{justify-content:flex-start;padding-top:52px}
+.screen::before,.screen::after{content:'';flex:1 1 0}
+.screen>*{flex-shrink:0}
+.screen.howto::before,.screen.howto::after{content:none}
+/* ♪ボタンはプレイ中だけ HUD の下、それ以外は右上の角 */
+body:not([data-mode=play]) #mute{top:10px}
+/* 縦に短い画面：文字・札・ボタンを詰める */
+@media (max-height:600px){
+  .screen{padding-left:16px;padding-right:16px}
+  h1{font-size:clamp(26px,6.5vh,40px)}
+  p{margin:6px 0;line-height:1.6}
+  .btns{margin-top:10px;gap:8px}
+  .btn{padding:10px 34px;font-size:18px}
+  .btn.sub{padding:8px 24px;font-size:15px}
+  .kuji{font-size:28px;min-height:132px;padding:12px 20px;margin:8px 0}
+  .stat{margin:6px 0}
+}
+/* 横画面：結果画面のボタンは横に並べて縦を節約 */
+@media (orientation:landscape) and (max-height:600px){
+  #clear .btns,#pause .btns{flex-direction:row}
+  body:not(.en) .kuji{writing-mode:horizontal-tb;min-height:0;letter-spacing:.15em}
+}
+/* 縦長で背の低い画面：台詞を左右のボタンの間ではなく、ボタンの上に出す */
+@media (orientation:portrait) and (max-width:400px){
+  #subtitle{bottom:176px;font-size:16px}
+}
+.kuji{white-space:nowrap}
+@media (orientation:landscape) and (max-height:600px){
+  #clear .kujitext{font-size:12px;margin:4px 0}
+  #clear .btn.share{margin-top:0}
+}
