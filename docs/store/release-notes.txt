@@ -1,0 +1,122 @@
+<ja-JP>
+初リリース！
+・四谷・須賀神社の男坂を3Dで再現
+・すれ違った瞬間スローになる、ボタン捌きの恋愛アクション
+・10人の運命の人、それぞれ違う攻略法
+・朝・昼・夕・夜の景色、ときどき雨や虹も
+・縁帳（図鑑）と結果のシェア
+・日本語 / English
+</ja-JP>
+<en-US>
+First release!
+・The Otokozaka stairs of Suga Shrine, Tokyo, recreated in 3D
+・Time slows as you pass your destined love: win her heart in seconds
+・10 destined loves, each with her own way to win
+・Morning, day, evening and night, with occasional rain and rainbows
+・Book of Fate collection and result sharing
+・English / 日本語
+</en-US>
+<es-ES>
+¡Primera versión!
+・La escalera Otokozaka del santuario Suga (Tokio), recreada en 3D
+・El tiempo se ralentiza al cruzarte con tu amor destinado
+・10 amores destinados, cada uno con su forma de ganar
+・Mañana, día, tarde y noche, con lluvia y arcoíris de vez en cuando
+・Libro del Destino y resultados para compartir
+</es-ES>
+<pt-BR>
+Primeira versão!
+・A escadaria Otokozaka do santuário Suga (Tóquio), recriada em 3D
+・O tempo desacelera quando você cruza com seu amor destinado
+・10 amores destinados, cada um com seu jeito de vencer
+・Manhã, dia, entardecer e noite, às vezes com chuva e arco-íris
+・Livro do Destino e resultados para compartilhar
+</pt-BR>
+<de-DE>
+Erste Version!
+・Die Otokozaka-Treppe des Suga-Schreins in Tokio, nachgebaut in 3D
+・Die Zeit verlangsamt sich, wenn du deiner Schicksalsliebe begegnest
+・10 Schicksalslieben, jede mit eigenem Weg zum Ziel
+・Morgen, Tag, Abend und Nacht – manchmal mit Regen und Regenbogen
+・Buch des Schicksals und Ergebnisse zum Teilen
+</de-DE>
+<fr-FR>
+Première version !
+・L'escalier Otokozaka du sanctuaire Suga (Tokyo), recréé en 3D
+・Le temps ralentit quand vous croisez votre âme sœur
+・10 âmes sœurs, chacune avec sa façon de gagner
+・Matin, jour, soir et nuit, avec parfois de la pluie et des arcs-en-ciel
+・Livre du Destin et résultats à partager
+</fr-FR>
+<it-IT>
+Prima versione!
+・La scalinata Otokozaka del santuario Suga (Tokyo), ricreata in 3D
+・Il tempo rallenta quando incroci il tuo amore destinato
+・10 amori destinati, ognuno con il suo modo per vincere
+・Mattina, giorno, sera e notte, a volte con pioggia e arcobaleni
+・Libro del Destino e risultati da condividere
+</it-IT>
+<ko-KR>
+첫 출시!
+・도쿄 스가 신사의 오토코자카 계단을 3D로 재현
+・운명의 사람과 스치는 순간 시간이 느려지는 연애 액션
+・10명의 운명의 사람, 각자 다른 공략법
+・아침·낮·저녁·밤의 풍경, 가끔 비와 무지개도
+・인연첩(도감)과 결과 공유
+</ko-KR>
+<zh-TW>
+首次發布！
+・3D重現東京須賀神社的「男坂」石階
+・與命定之人擦肩而過的瞬間，時間變慢的戀愛動作遊戲
+・10位命定之人，各有不同的攻略方法
+・早晨、白天、黃昏、夜晚的景色，偶爾還有雨和彩虹
+・緣帳（圖鑑）與結果分享
+</zh-TW>
+<id>
+Rilis pertama!
+・Tangga Otokozaka di Kuil Suga, Tokyo, dibuat ulang dalam 3D
+・Waktu melambat saat kamu berpapasan dengan cinta takdirmu
+・10 cinta takdir, masing-masing dengan cara menang sendiri
+・Pagi, siang, sore, dan malam, kadang dengan hujan dan pelangi
+・Buku Takdir dan berbagi hasil
+</id>
+<ru-RU>
+Первый релиз!
+・Лестница Отокодзака у храма Суга в Токио, воссозданная в 3D
+・Время замедляется, когда ты проходишь мимо своей судьбы
+・10 судеб, у каждой свой способ победить
+・Утро, день, вечер и ночь, иногда дождь и радуга
+・Книга судьбы и обмен результатами
+</ru-RU>
+<vi>
+Phát hành lần đầu!
+・Bậc thang Otokozaka của đền Suga (Tokyo) tái hiện bằng 3D
+・Thời gian chậm lại khi bạn lướt qua người định mệnh
+・10 người định mệnh, mỗi người một cách chinh phục
+・Sáng, trưa, chiều, tối, thỉnh thoảng có mưa và cầu vồng
+・Sổ Duyên và chia sẻ kết quả
+</vi>
+<tr-TR>
+İlk sürüm!
+・Tokyo'daki Suga Tapınağı'nın Otokozaka merdiveni 3D olarak
+・Kaderindeki aşkla karşılaştığında zaman yavaşlar
+・Her birinin farklı yolu olan 10 kader aşkı
+・Sabah, gündüz, akşam ve gece; bazen yağmur ve gökkuşağı
+・Kader Defteri ve sonuç paylaşımı
+</tr-TR>
+<th>
+เปิดตัวครั้งแรก!
+・บันไดโอโตโคซากะของศาลเจ้าสุกะ โตเกียว ในแบบ 3D
+・เวลาจะช้าลงเมื่อเดินสวนกับคนที่ถูกลิขิตมา
+・10 คนแห่งโชคชะตา แต่ละคนมีวิธีพิชิตใจต่างกัน
+・เช้า กลางวัน เย็น กลางคืน บางครั้งมีฝนและรุ้งกินน้ำ
+・สมุดแห่งพรหมลิขิตและแชร์ผลลัพธ์
+</th>
+<ar>
+الإصدار الأول!
+・درج أوتوكوزاكا في معبد سوغا بطوكيو بتقنية ثلاثية الأبعاد
+・يتباطأ الزمن عندما تمر بحبك المقدَّر
+・١٠ أقدار، لكل منها طريقة مختلفة للفوز
+・صباح ونهار ومساء وليل، مع مطر وقوس قزح أحيانًا
+・كتاب القدر ومشاركة النتائج
+</ar>
