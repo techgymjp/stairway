@@ -1020,7 +1020,7 @@ function setupGame(retry) {
   // 通りすがりの女の子たち
   for (let i = 0; i < 5; i++) {
     const a = makeAgent(randomLook([fatedDef.look, ...npcs.map(x => x.look)]));
-    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.6 - Math.random() * 1.6;
+    a.cad = 0.45 + Math.random() * 0.35; a.lane = -0.9 - Math.random() * 1.3;
     placeAgent(a, 3 + ((Math.random() * (TOTAL - 4)) | 0), Math.random() < 0.5 ? 1 : -1);
     npcs.push(a);
   }
@@ -1375,7 +1375,7 @@ function updatePlay(rdt) {
     a.p.root.visible = !(G.result === 'love' && Math.abs(a.s - G.idx) < 4);
     if (a.idx < -8 || a.idx > TOTAL + 8) {
       removeAgent(a);
-      const n = makeAgent(randomLook([fatedDef.look, ...npcs.filter(x => x !== a).map(x => x.look)])); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.6 - Math.random() * 1.6;
+      const n = makeAgent(randomLook([fatedDef.look, ...npcs.filter(x => x !== a).map(x => x.look)])); n.cad = 0.45 + Math.random() * 0.35; n.lane = -0.9 - Math.random() * 1.3;
       const top = Math.random() < 0.5; placeAgent(n, top ? TOTAL + 6 : -6, top ? -1 : 1);
       npcs[npcs.indexOf(a)] = n;
     }
@@ -1386,7 +1386,7 @@ function updatePlay(rdt) {
     G.fatedT -= dt;
     if (G.fatedT <= 0) {
       fated = makeAgent({ ...fatedDef.look }, true);
-      fated.cad = 0.62; fated.lane = -0.85;
+      fated.cad = 0.62; fated.lane = -0.95;
       const top = G.fromTop;
       placeAgent(fated, top ? TOTAL + 5 : -5, top ? -1 : 1);
       G.prevRel = Math.sign(fated.s - G.idx);
@@ -1539,9 +1539,9 @@ function updateCamera(dt, now) {
       wantPos = tmpV.set(b.x - 0.15, b.y + 1.9, b.z + 3.4);
       wantLook = tmpL.set(b.x * 0.4, b.y + 2.0, b.z - 6);
     } else {
-      // 下る：石段の右側（石垣側。通行人の通らない側）から、主人公の肩越しに坂下の道と向こうの街並みを見下ろす
-      wantPos = tmpV.set(SW / 2 - 0.9, b.y + 1.8, b.z - 2.4);
-      wantLook = tmpL.set(0.5, b.y - 1.9, b.z + 16);
+      // 下る：石段の中央（手すりのすぐ左）から、石段の下からまっすぐ奥へ続く道と街並みを見通す（目線はほぼ水平）
+      wantPos = tmpV.set(-0.38, b.y + 1.75, b.z - 2.8);
+      wantLook = tmpL.set(0.6, b.y - 1.8, b.z + 40);
     }
     if (G.camCut) { camPos.copy(wantPos); camLook.copy(wantLook); G.camCut = false; }
     else { const k = 1 - Math.exp(-rate * dt); camPos.lerp(wantPos, k); camLook.lerp(wantLook, k); }
