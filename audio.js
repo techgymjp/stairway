@@ -257,3 +257,20 @@ for (const k of Object.keys(SYNTH)) sfx[k] = () => {
   if (pre.ready && list && list.length) playBuf(list[(Math.random() * list.length) | 0], sfxBus);
   else SYNTH[k]();
 };
+
+// 雨の音（ザーッという音）：雨の強さ 0〜1
+let rainG = null;
+export function setRain(k) {
+  if (!ac) return;
+  if (!rainG) {
+    if (k < 0.01) return;
+    const n = ac.sampleRate * 3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    rainG = ac.createGain(); rainG.gain.value = 0; src.connect(hp).connect(lp).connect(rainG).connect(ambBus); src.start();
+  }
+  const v = 0.55 * k;
+  if (Math.abs(rainG.gain.value - v) > 0.005) rainG.gain.setTargetAtTime(v, ac.currentTime, 0.3);
+}

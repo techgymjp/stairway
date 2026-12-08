@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Sky } from './lib/Sky.js';
 import { makePerson, animPerson, setExpression, setCelLight } from './chars.js';
-import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, sfx, suspendAudio, resumeAudio, preloadAudio } from './audio.js';
+import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, setRain, sfx, suspendAudio, resumeAudio, preloadAudio } from './audio.js';
 import { t, fd, lang, applyI18n, setLang } from './i18n.js';
 import { Ads } from './ads.js';
 
@@ -835,16 +835,104 @@ function setTime(h) {
   hemi.color.set(0xbcd4ff).lerp(skyNight, night);
   hemi.groundColor.set(0x5a5048).lerp(new THREE.Color(0x0c0c14), night);
   const fc = fogDay.clone().lerp(morning ? fogMorning : fogSet, 1 - smooth(4, 28, elev)).lerp(fogNight, night);
-  scene.fog.color.copy(fc);
-  renderer.toneMappingExposure = lerp(0.58, 0.78, night);
+  // 雨：日差しを弱め、空を雲で覆い、遠くを灰色にかすませる
+  const rk = WX.rainK;
+  sun.intensity *= 1 - 0.85 * rk; hemi.intensity *= 1 - 0.35 * rk;
+  fc.lerp(fogRain.clone().multiplyScalar(1 - 0.85 * night), rk * 0.8);
+  scene.fog.color.copy(fc); scene.fog.near = lerp(180, 25, rk); scene.fog.far = lerp(3400, 650, rk);
+  if (U.cloudCoverage) { U.cloudCoverage.value = lerp(0.5, 0.97, rk); U.cloudDensity.value = lerp(0.55, 0.95, rk); }
+  if (U.showSunDisc) U.showSunDisc.value = 1 - rk;
+  U.turbidity.value = lerp(6, 12, rk);
+  WX.sunElev = elev;
+  renderer.toneMappingExposure = lerp(0.58, 0.78, night) * (1 - 0.22 * WX.rainK);
   M.lantern.emissiveIntensity = 0.05 + lightsOn * 2.0;
   M.smallLantern.emissiveIntensity = 0.05 + lightsOn * 1.8;
   windowMats.forEach(m => m.emissiveIntensity = lightsOn * 1.3);
   nightLights.forEach(l => l.intensity = lightsOn * 6);
-  stars.material.opacity = 1 - smooth(-14, -5, elev);
-  scene.environmentIntensity = lerp(1, 0.15, night);
+  stars.material.opacity = (1 - smooth(-14, -5, elev)) * (1 - WX.rainK);
+  scene.environmentIntensity = lerp(1, 0.15, night) * (1 - 0.4 * WX.rainK);
   setCelLight(sp.y > 0 ? sp : new THREE.Vector3(-0.3, 0.8, -0.4), elev, morning);
   envDirty = 1;
+}
+/* ---------- 天気：ときどき雨、雨上がりには虹 ---------- */
+const fogRain = new THREE.Color(0x8d949c);
+const WX = { kind: 'clear', rainK: 0, wetK: 0, bowK: 0, sunElev: 30 };
+const WX_OVERRIDE = new URLSearchParams(location.search).get('weather'); // ?weather=rain / rainbow / clear で試せる
+function pickWeather() {
+  const r = Math.random(), day = sunAt(clockHour()).elev > 4;
+  WX.kind = ['clear', 'rain', 'rainbow'].includes(WX_OVERRIDE) ? WX_OVERRIDE : r < 0.2 ? 'rain' : r < 0.35 && day ? 'rainbow' : 'clear';
+  if (WX.kind === 'rainbow' && !day) WX.kind = 'rain';
+}
+// 雨粒（カメラのまわりだけに降らせる）
+const RAIN_N = 1400, RAIN_BOX = [26, 16, 26];
+const rainPos = new Float32Array(RAIN_N * 6);
+for (let i = 0; i < RAIN_N; i++) { rainPos[i * 6] = (Math.random() - 0.5) * RAIN_BOX[0]; rainPos[i * 6 + 1] = Math.random() * RAIN_BOX[1]; rainPos[i * 6 + 2] = (Math.random() - 0.5) * RAIN_BOX[2]; }
+const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rainMat = new THREE.LineBasicMaterial({ color: 0xe8eef5, transparent: true, opacity: 0, depthWrite: false });
+const rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+// 虹（太陽と反対側の空に、角度 約 41° の円弧。遠くに置いた板に描き、カメラに付いて動かす）
+const BOW_D = 3000, BOW_HALF = BOW_D * Math.tan(THREE.MathUtils.degToRad(52));
+const bowMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+  uniforms: { k: { value: 0 } },
+  vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float k; varying vec2 vP;
+    vec3 hue(float h){ return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); }
+    void main(){
+      float a = degrees(atan(length(vP), ${BOW_D.toFixed(1)}));
+      float u = (a - 39.6) / 3.0;                       // 0 = 内側（紫）… 1 = 外側（赤）
+      float band = smoothstep(0.0, 0.18, u) * (1.0 - smoothstep(0.82, 1.0, u));
+      float second = smoothstep(0.0, 0.2, (a - 50.0) / 3.0) * (1.0 - smoothstep(0.8, 1.0, (a - 50.0) / 3.0)) * 0.25; // うっすら副虹
+      vec3 c = hue(0.78 * (1.0 - clamp(u, 0.0, 1.0))) * band + hue(0.78 * clamp((a - 50.0) / 3.0, 0.0, 1.0)) * second;
+      float inner = (1.0 - smoothstep(0.0, 0.3, u)) * step(a, 39.6) * 0.0;
+      gl_FragColor = vec4(c * 0.55 * k, 1.0);
+    }`,
+});
+const bow = new THREE.Mesh(new THREE.PlaneGeometry(BOW_HALF * 2, BOW_HALF * 2), bowMat); bow.frustumCulled = false; bow.visible = false; bow.renderOrder = -1; scene.add(bow);
+const BOW_DIR = new THREE.Vector3(0.15, 0, 1).normalize(); // 坂の下へ続く道の先（北東の空）に架かる
+function updateWeather(dt) {
+  const go = (v, to, sp) => v + clamp(to - v, -sp * dt, sp * dt);
+  const rainy = WX.kind === 'rain', after = WX.kind === 'rainbow';
+  const rk = go(WX.rainK, rainy ? 1 : 0, 0.5), wk = go(WX.wetK, rainy || after ? 1 : 0, 0.5);
+  const bk = go(WX.bowK, after && WX.sunElev > 2 ? 1 : 0, 0.25);
+  if (rk !== WX.rainK) { WX.rainK = rk; todNow = -1; }
+  if (wk !== WX.wetK) { WX.wetK = wk; for (const m of [M.tread, M.landing, M.riser]) { m.roughness = lerp(0.92, 0.38, wk); m.color.setScalar(lerp(1, 0.6, wk)); } }
+  WX.bowK = bk;
+  // 雨粒
+  rain.visible = rk > 0.01; rainMat.opacity = 0.75 * rk;
+  if (rain.visible) {
+    const c = camera.position, fall = 15 * dt, drift = 1.6 * dt;
+    for (let i = 0; i < RAIN_N; i++) {
+      const o = i * 6; let x = rainPos[o], y = rainPos[o + 1] - fall, z = rainPos[o + 2] + drift;
+      if (y < 0) { y += RAIN_BOX[1]; x = (Math.random() - 0.5) * RAIN_BOX[0]; z = (Math.random() - 0.5) * RAIN_BOX[2]; }
+      if (z > RAIN_BOX[2] / 2) z -= RAIN_BOX[2];
+      rainPos[o] = x; rainPos[o + 1] = y; rainPos[o + 2] = z;
+      rainPos[o + 3] = x - 0.04; rainPos[o + 4] = y + 0.55; rainPos[o + 5] = z - 0.06;
+    }
+    rain.position.set(c.x, c.y - RAIN_BOX[1] * 0.55, c.z);
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+  // 虹：中心は太陽と反対側（地平線の下、太陽の高さぶん）
+  bow.visible = bk > 0.01; bowMat.uniforms.k.value = bk;
+  if (bow.visible) {
+    const e = -THREE.MathUtils.degToRad(clamp(WX.sunElev, 2, 38));
+    const d = new THREE.Vector3(BOW_DIR.x * Math.cos(e), Math.sin(e), BOW_DIR.z * Math.cos(e));
+    bow.position.copy(camera.position).addScaledVector(d, BOW_D); bow.lookAt(camera.position);
+  }
+  setRain(rk);
+  for (const a of npcs) if (a.p.umbrella) a.p.umbrella.visible = rk > 0.3;
+  if (boy.umbrella) boy.umbrella.visible = rk > 0.3;
+}
+// 傘（雨の日は通りすがりの人と主人公が差す）
+const UMB_COLORS = [0xe86a8a, 0x6aa8e8, 0xf2f2f2, 0x7fc8a0, 0xf0c050, 0x9a86d8, 0x30343c];
+let umbN = 0;
+function addUmbrella(p, color = UMB_COLORS[umbN++ % UMB_COLORS.length]) {
+  const g = new THREE.Group();
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.3, 8, 1, true), new THREE.MeshStandardMaterial({ color, roughness: 0.6, side: THREE.DoubleSide, transparent: color === 0xf2f2f2, opacity: color === 0xf2f2f2 ? 0.55 : 1 }));
+  canopy.position.y = 0.42; canopy.castShadow = true; g.add(canopy);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.95, 6), M.steel); stick.position.y = 0; g.add(stick);
+  g.position.set(0.16, 1.55, 0.05); g.rotation.z = -0.12; g.visible = WX.rainK > 0.3;
+  p.root.add(g); p.umbrella = g;
 }
 function updateEnv(now) {
   if (!envDirty || now - (updateEnv.last || 0) < 400) return;
@@ -863,6 +951,7 @@ function placeSun(focus) {
    ========================================================= */
 // 主人公：男の子（オリジナルデザイン）
 const boy = makePerson({ boy: true, top: 0x2b3448, inner: 0xf6f6f2, legs: 0x24262c, shoes: 0xf2f0ea, hair: 0x231b1a, eye: 0x3c3448, bag: 0x6a4a32 });
+addUmbrella(boy, 0x30343c);
 scene.add(boy.root);
 
 /* =========================================================
@@ -952,6 +1041,7 @@ const FATED = [
 function makeAgent(look, fated = false) {
   const p = lookToPerson(look);
   scene.add(p.root);
+  if (!fated) addUmbrella(p); // 運命の人は傘を差さない（顔がよく見えるように）
   return { p, look, s: 0, idx: 0, dir: -1, cad: 0.6, t: 0, lane: -0.85, state: 'walk', stopT: 0, glance: 0, fated, face: -1 };
 }
 function removeAgent(a) { scene.remove(a.p.root); }
@@ -1034,7 +1124,7 @@ function clearAgents() {
 // リワード広告で「やり直す」ときは同じ種を使い、まったく同じ場面からやり直す
 function seededRandom(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
 function startGame(retry = false) {
-  if (!retry) { G.seedStart = (Math.random() * 2 ** 31) | 0; G.retries = 0; }
+  if (!retry) { G.seedStart = (Math.random() * 2 ** 31) | 0; G.retries = 0; pickWeather(); }
   audio(); // 音の初期化は乱数を使うので、種を入れる前に済ませる
   const rnd = Math.random; Math.random = seededRandom(G.seedStart);
   try { setupGame(retry); } finally { Math.random = rnd; }
@@ -1081,7 +1171,7 @@ function beginWalk() {
   $('kujiScreen').classList.add('hidden');
   ['hud', 'pads', 'pauseBtn'].forEach(id => $(id).classList.remove('hidden'));
   G.mode = 'play'; syncBanner();
-  hud(); const hh = clockHour(); toast(`${t('toast.place')}<br><small>${timeLabel(hh)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
+  hud(); const hh = clockHour(); toast(`${t('toast.place')}<br><small>${timeLabel(hh)}${WX.kind === 'clear' ? '' : '・' + t('wx.' + WX.kind)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
 }
 function toTitle() {
   G.mode = 'title'; $('gameover').classList.add('hidden'); document.body.classList.remove('over');
@@ -1603,6 +1693,7 @@ function frame(now) {
     : G.mode === 'play' && (G.passing || G.phase === 'approach') ? 'fate' : G.mode === 'play' ? 'search' : 'title');
   setSlowmo(G.mode === 'play' && G.passing && !G.result);
   setNight(lightsOn);
+  updateWeather(rdt);
   const tt = now / 1000;
   swingLanterns.forEach((l, i) => { l.rotation.z = Math.sin(tt * 1.3 + i) * 0.04; });
   if (U.time) U.time.value = tt;
@@ -1611,6 +1702,7 @@ function frame(now) {
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+pickWeather(); WX.rainK = WX.kind === 'rain' ? 1 : 0; WX.bowK = WX.kind === 'rainbow' ? 1 : 0; todNow = -1;
 setTime(clockHour()); updateEnv(1e9);
 boy.root.visible = false;
 showBest();
