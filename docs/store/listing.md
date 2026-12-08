@@ -1,110 +1,56 @@
-# Google Play ストア掲載情報（下書き）
+# Google Play ストア掲載情報
 
-Play Console の「ストアの掲載情報」に貼り付けて使います。既定の言語を日本語にし、「翻訳を管理」から英語（en-US）を追加してください。
+Play Console の「ストアの掲載情報」に貼り付けて使います。既定の言語を日本語（ja-JP）にし、「翻訳を管理」→「独自の翻訳を追加」で各言語を追加して、`listing/` の該当ファイルの内容を貼ってください。
 
-## 画像（このフォルダ）
+## フォルダの中身
 
-| 用途 | ファイル | サイズ |
-| --- | --- | --- |
-| アプリのアイコン | `icon-512.png` | 512 × 512 |
-| フィーチャー グラフィック | `feature-graphic.png` | 1024 × 500 |
-| スマートフォンのスクリーンショット（日本語） | `ja-1-title.png` 〜 `ja-4-love.png` | 1080 × 1920 |
-| スマートフォンのスクリーンショット（英語） | `en-1-title.png` 〜 `en-4-love.png` | 1080 × 1920 |
+| フォルダ・ファイル | 内容 |
+| --- | --- |
+| `listing/<言語コード>.txt` | アプリ名・簡単な説明・詳しい説明（15 言語） |
+| `screenshots/ja/` | 日本語のスクリーンショット 7 枚（1080 × 1920、キャッチコピー入り） |
+| `screenshots/en/` | 英語のスクリーンショット 7 枚（1080 × 1920、キャッチコピー入り）。日本語以外の言語ではこちらを使う |
+| `icon-512.png` | アプリのアイコン（512 × 512） |
+| `feature-graphic.png` | フィーチャー グラフィック（1024 × 500） |
 
----
+## 言語一覧（文字数）
 
-## 日本語
+| 言語 | コード | アプリ名 | 名前 | 簡単な説明 | 詳しい説明 |
+| --- | --- | --- | --- | --- | --- |
+| 日本語 | `ja-JP` | 運命の階段 須賀神社の奇跡｜恋愛ゲーム | 19 | 43 | 744 |
+| English | `en-US` | Stairway of Fate: Tokyo Love | 28 | 80 | 1585 |
+| スペイン語 | `es-ES` | Escalera del Destino: Amor | 26 | 80 | 1727 |
+| ポルトガル語 | `pt-BR` | Escada do Destino: Amor | 23 | 78 | 1660 |
+| ドイツ語 | `de-DE` | Treppe des Schicksals: Liebe | 28 | 68 | 1725 |
+| フランス語 | `fr-FR` | L'Escalier du Destin : Amour | 28 | 69 | 1753 |
+| イタリア語 | `it-IT` | La Scala del Destino: Amore | 27 | 78 | 1687 |
+| 韓国語 | `ko-KR` | 운명의 계단: 스가 신사의 기적 | 17 | 52 | 857 |
+| 中国語（繁体字） | `zh-TW` | 命運的階梯：須賀神社的奇蹟 | 13 | 40 | 590 |
+| インドネシア語 | `id` | Tangga Takdir: Cinta di Tokyo | 29 | 75 | 1670 |
+| ロシア語 | `ru-RU` | Лестница судьбы: Любовь | 23 | 75 | 1542 |
+| ベトナム語 | `vi` | Cầu Thang Định Mệnh: Tình Yêu | 29 | 80 | 1550 |
+| トルコ語 | `tr-TR` | Kader Merdiveni: Aşk Oyunu | 26 | 70 | 1554 |
+| タイ語 | `th` | บันไดโชคชะตา: รักที่โตเกียว | 27 | 71 | 1302 |
+| アラビア語 | `ar` | سلم القدر: حب في طوكيو | 22 | 63 | 1388 |
 
-**アプリ名**（30 文字以内）
+上限はアプリ名 30、簡単な説明 80、詳しい説明 4000 文字です。
 
-```
-運命の階段 須賀神社の奇跡
-```
+## ASO（ストア最適化）で工夫したこと
 
-**簡単な説明**（80 文字以内）
-
-```
-四谷・須賀神社の男坂を3Dで再現。石段ですれ違う運命の人と、ボタン捌きで恋を成就させよう。
-```
-
-**詳しい説明**
-
-```
-東京・四谷、須賀神社の男坂。
-赤い手すりの石段を行き交う人の中に、一人だけ、あなたの運命の人がいる――
-
-■ すれ違った瞬間、世界がゆっくりになる
-・石段を ▲上る ▼下る、そして ●アクション。操作はボタン3つだけ
-・運命の人とすれ違った瞬間だけ、カメラのアングルが変わり、時間がスローに
-・そこから制限時間内に、彼女の心に届く「ボタン捌き」を見つけ出そう
-
-■ 10人の運命の人
-・並んで歩く、立ち止まって待つ、落とし物を拾う、先回りする……攻略法は一人ひとり違う
-・歩き方の癖、好感度ハートの数、制限時間もそれぞれ
-・ヒントは彼女のひとこと。最初に引くおみくじが良いほど、手がかりが増える
-
-■ 本物の男坂
-・国土地理院の標高データと国土交通省 PLATEAU の3D都市モデルで、地形と街並みを再現
-・45段の石段、献燈提灯、坂下の街並み
-・遊んでいる時刻に合わせて、朝・昼・夕方・夜に景色が変わる
-
-■ その他
-・結ばれた運命の人は「縁帳」に記録。全10人との縁結びを目指そう
-・結果を友だちにシェア
-・日本語 / English
-```
-
----
-
-## English (en-US)
-
-**App name** (30 characters max)
-
-```
-Stairway of Fate: Suga Shrine
-```
-
-**Short description** (80 characters max)
-
-```
-Pass your destined love on Tokyo's shrine stairs, then win her heart in seconds.
-```
-
-**Full description**
-
-```
-The Otokozaka stone stairs of Suga Shrine in Yotsuya, Tokyo.
-Among the people going up and down the red-railed steps is just one person meant for you…
-
-■ The moment you pass, time slows down
-・Three buttons: ▲ Up, ▼ Down and ● Action
-・Only when you pass your destined love does the camera change and time slow down
-・Then, before time runs out, find the button moves that reach her heart
-
-■ 10 destined loves
-・Walk side by side, wait for her, pick up what she dropped, get there first… each one is different
-・Each has her own way of walking, number of hearts and time limit
-・Her words are your hint. The better your fortune slip, the more clues you get
-
-■ The real Otokozaka
-・Terrain and city recreated from GSI elevation data and MLIT PLATEAU 3D city models
-・45 stone steps, offering lanterns and the streets below
-・Morning, day, evening and night scenery that follows the time you play
-
-■ Also
-・Every love you win is recorded in the Book of Fate. Can you find all 10?
-・Share your results with friends
-・English / 日本語
-```
-
----
+- **アプリ名にジャンル名を入れる**：ブランド名のあとに「恋愛ゲーム」「Tokyo Love」「Amor」など、各言語で検索されやすい語を 1 つだけ足しました（詰め込みすぎは Google Play のポリシー違反になるため）。
+- **簡単な説明は一文で魅力が伝わるように**：「実在の東京の神社の階段」「運命の人とすれ違う」「数秒で心をつかむ」を入れました。
+- **詳しい説明は、最初の 2〜3 行が勝負**：「もっと見る」を押さなくても見える冒頭に、舞台（須賀神社・四谷・東京）、ジャンル（3D 恋愛アクション）、聖地巡礼、遊び方の要点を入れました。
+- **検索語を自然に散りばめる**：恋愛ゲーム、聖地巡礼、アニメ、東京、神社、おみくじ、3D、カジュアル、片手で遊べる、すきま時間 など（各言語の言い方で）。
+- **固有名詞の扱い**：作品名・商標になる映画のタイトルは入れていません（他社の商標を使うと審査で落ちるおそれがあるため）。「アニメの聖地巡礼スポット」とだけ書いています。
+- **日本語・英語以外の言語**：ゲーム内の文字は日本語と英語だけなので、各言語の説明に「ゲームの言語：英語 / 日本語」と明記しました（期待外れの低評価を防ぐため）。
+- **スクリーンショット**：1 枚目に一番の見どころ（すれ違う瞬間のスロー）を置き、各画像の上に短いキャッチコピーを入れました。検索結果では最初の 2〜3 枚が目に入るので、「出会い → 恋の攻略 → 成就」の順に並べています。
 
 ## その他の入力項目
 
 - カテゴリ：ゲーム ＞ アドベンチャー（またはカジュアル）
+- タグ：恋愛、カジュアル、シングルプレイヤー、3D など
 - 連絡先メール：TECH GYM のサポート用アドレス
 - プライバシーポリシー：https://techgym.jp/privacy-policy/
 - 広告：「はい、広告を含む」
 - データセーフティ：AdMob が収集するデータ（広告 ID、おおよその位置情報、アプリの操作・診断情報）を申告
-- コンテンツのレーティング：質問票に回答（暴力・性的表現なし。恋愛の描写は手をつなぐ程度もなし）
-- ターゲット ユーザー：13 歳以上を推奨（広告を表示するため、子ども向けにはしない）
+- コンテンツのレーティング：質問票に回答（暴力・性的表現なし）
+- ターゲット ユーザー：13 歳以上（広告を表示するため、子ども向けにはしない）
