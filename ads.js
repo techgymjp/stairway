@@ -14,7 +14,7 @@ export const Ads = (() => {
       },
       // 本番の広告ユニット（AdMob で作成したら書き込む）
       production: {
-        interstitial: '',
+        interstitial: 'ca-app-pub-6411535997477460/7788260484',
         rewarded: '',
         banner: 'ca-app-pub-6411535997477460/3601216426',
       },
