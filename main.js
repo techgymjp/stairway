@@ -82,9 +82,9 @@ const concreteTex = (base, rep) => canvasTex(512, 512, (g, w, h) => {
   g.strokeStyle = 'rgba(30,30,30,.25)'; g.lineWidth = 1;
   for (let i = 0; i < 6; i++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (Math.random() - .5) * 40; y += Math.random() * 25; g.lineTo(x, y); } g.stroke(); }
 }, rep);
-const treadTex = concreteTex('#b4b4ae', [5.6 / 1.2, 0.3 / 1.2]);
+const treadTex = concreteTex('#9d9d98', [5.6 / 1.2, 0.3 / 1.2]);
 const landingTex = concreteTex('#b4b4ae', [5.6 / 1.2, 2.0 / 1.2]);
-const riserTex = concreteTex('#8b8c88', [5.6 / 1.2, 0.17 / 1.2]);
+const riserTex = concreteTex('#62635f', [5.6 / 1.2, 0.17 / 1.2]);
 const sideTex = concreteTex('#8d8e8a', [2, 2]);
 const parapetTex = concreteTex('#9c9d98', [1, 0.3]);
 
@@ -241,11 +241,11 @@ const canTex = canvasTex(128, 64, (g, w, h) => {
    Materials
    ========================================================= */
 const M = {
-  tread: new THREE.MeshStandardMaterial({ map: treadTex, roughness: 0.92 }),
-  landing: new THREE.MeshStandardMaterial({ map: landingTex, roughness: 0.92 }),
+  tread: new THREE.MeshStandardMaterial({ map: treadTex, color: 0xb4b4b0, roughness: 0.92 }),
+  landing: new THREE.MeshStandardMaterial({ map: landingTex, color: 0xb4b4b0, roughness: 0.92 }),
   riser: new THREE.MeshStandardMaterial({ map: riserTex, roughness: 0.95 }),
   side: new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.95 }),
-  nosing: new THREE.MeshStandardMaterial({ color: 0x7c7d7a, roughness: 0.8 }),
+  nosing: new THREE.MeshStandardMaterial({ color: 0xb9b7ae, roughness: 0.8 }),
   parapet: new THREE.MeshStandardMaterial({ map: parapetTex, roughness: 0.9 }),
   stone: new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.95 }),
   asphalt: new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.95 }),
@@ -404,6 +404,11 @@ function buildRail(x, withLower) {
 }
 const centerRail = buildRail(0, false);
 buildRail(SW / 2 - 0.08, true);
+// 上の方は、中央と右の間にもう 1 本（現地写真どおり）
+{ const x = SW / 4, pts = railPoints(x, 0.85).filter(p => p.z <= treads[18].zf + 0.01);
+  pts.unshift(new THREE.Vector3(x, treads[18].y + 0.85, treads[18].zf));
+  for (let i = 0; i < pts.length - 1; i++) cylBetween(pts[i], pts[i + 1], 0.024, M.rail);
+  for (let z = treads[18].zf; z >= pts[pts.length - 1].z - 0.01; z -= 1.25) cylBetween(new THREE.Vector3(x, groundAt(z - 0.01), z), new THREE.Vector3(x, railYAt(pts, z), z), 0.022, M.rail); }
 buildRail(-SW / 2 + 0.08, true);
 
 /* =========================================================
@@ -451,7 +456,7 @@ const concMat2 = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0
 const mossMat = worldUV(new THREE.MeshStandardMaterial({ map: gravelTex, color: 0x8fa07a, side: THREE.DoubleSide, roughness: 1 }), 6, 6);
 // 右側（写真どおり）：手前は石段に沿って斜めに上がるコンクリートの擁壁、その奥に一段高い割石の石垣。
 // 石垣の上は植え込みと金属の柵、坂の上の方には奉納提灯の棚
-const rockMat = worldUV(new THREE.MeshStandardMaterial({ map: rockTex, side: THREE.DoubleSide, roughness: 1 }), 3.2, 3.2);
+const rockMat = worldUV(new THREE.MeshStandardMaterial({ map: rockTex, color: 0x8a8a86, side: THREE.DoubleSide, roughness: 1 }), 3.2, 3.2);
 const smoothConc = worldUV(new THREE.MeshStandardMaterial({ map: sideTex, color: 0xb9b8b2, side: THREE.DoubleSide, roughness: 0.85 }), 4, 4);
 const CONC_TOP = 1.1, CONC_X1 = SW / 2 + 0.75, RIGHT_TOP = 2.7, RIGHT_X1 = SW / 2 + 3.2;
 for (const sd of [-1, 1]) slopeWall(sd * SW / 2, sd * (SW / 2 + 0.22), 0.14, curbMat, curbMat);
@@ -465,6 +470,8 @@ slopeWall(CONC_X1, RIGHT_X1, RIGHT_TOP, rockMat, mossMat);                 // �
   for (let i = 0; i < pts.length - 1; i++) { cylBetween(pts[i], pts[i + 1], 0.018, M.steel); cylBetween(lo[i], lo[i + 1], 0.014, M.steel); }
   for (let z = 0.4; z > ZEND; z -= 1.4) cylBetween(new THREE.Vector3(x, noseY(z) + RIGHT_TOP, z), new THREE.Vector3(x, noseY(z) + RIGHT_TOP + 1.0, z), 0.016, M.steel); }
 slopeWall(-SW / 2 - 0.22, -SW / 2 - 0.5, 1.15, concMat2, concMat2);          // 左：コンクリートの塀
+// 左の上の方：建物の土台の、背の高いコンクリートの壁（坂の上から見下ろすと右手にそびえる）
+slopeWall(-SW / 2 - 0.5, -SW / 2 - 1.6, 4.6, smoothConc, smoothConc, treads[24].zf, ZEND - 0.6);
 /* =========================================================
    地形・建物・道路（実データ）
    ========================================================= */
@@ -634,7 +641,7 @@ function utilityPole(x, z, s) {
 // 実際の道路の縁（PLATEAU 道路面）に沿って立てる
 function roadEdge(z, sd) { let x = 0; while (Math.abs(x) < 9 && onRoad(x + sd * 0.2, z)) x += sd * 0.1; return x; }
 utilityPole(-SW / 2 - 0.7, 0.9, -1); utilityPole(RIGHT_X1 - 0.2, 0.9, 1);
-for (const [z, sd] of [[5, 1], [12, -1], [21, 1], [29, -1], [38, 1], [44, -1]]) {
+for (const [z, sd] of [[8, 1], [12, -1], [21, 1], [29, -1], [38, 1], [44, -1]]) {
   const e = roadEdge(z, sd); if (Math.abs(e) < 0.5 || Math.abs(e) >= 9) continue;
   utilityPole(e - sd * 0.25, z, sd);
 }
@@ -668,19 +675,17 @@ function chochin(x, y, z, s = 1) {
   return g;
 }
 const swingLanterns = [];
-for (const i of [3, 9, 15, 23, 29, 35]) {
-  const t = treads[i]; const z = t.zc;
-  cylBetween(new THREE.Vector3(0, t.y, z), new THREE.Vector3(0, t.y + 4.4, z), 0.035, M.bamboo);
-  swingLanterns.push(chochin(0, t.y + 3.6, z, 1));
-  if (i % 2) swingLanterns.push(chochin(0, t.y + 2.75, z, 0.9));
-}
+// （石段の中に提灯の竿は立っていない：現地写真どおり）
 // 坂上のゲート（看板）
 {
   const z = ZEND + 0.15;
   for (const s of [-1, 1]) cylBetween(new THREE.Vector3(s * (SW / 2 + 0.2), YT, z), new THREE.Vector3(s * (SW / 2 + 0.2), YT + 5.2, z), 0.07, M.steel);
-  box(SW + 0.8, 0.12, 0.12, M.steel, 0, YT + 4.6, z);
-  box(1.8, 0.48, 0.06, M.sign, 0, YT + 5.0, z, scene, false);
-  box(0.06, 0.6, 0.06, M.steel, -0.8, YT + 4.9, z); box(0.06, 0.6, 0.06, M.steel, 0.8, YT + 4.9, z);
+  // 現地写真どおり：石段の上をまたぐ鉄の枠に、奉納提灯を 2 段吊るす
+  for (const h of [3.0, 3.95, 5.0]) box(SW + 0.5, 0.08, 0.08, M.steel, 0, YT + h, z);
+  for (const h of [3.45, 4.45]) for (let i = 0; i < 9; i++) {
+    const x = -SW / 2 + 0.55 + i * (SW - 1.1) / 8;
+    swingLanterns.push(chochin(x, YT + h, z + 0.05, 0.62));
+  }
 }
 // 石垣の上の奉納提灯の棚（坂の上の方。金属の枠に何段も吊るす）
 {
@@ -847,7 +852,7 @@ const PLAZA = 11, BOY_MAX = TOTAL + 3;
   // 自然石の台座
   const rg = new THREE.IcosahedronGeometry(0.62, 1);
   { const p = rg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.82 + Math.random() * 0.3; p.setXYZ(i, p.getX(i) * k * 1.15, p.getY(i) * k * 0.55, p.getZ(i) * k); } rg.computeVertexNormals(); }
-  const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x8e8b84, roughness: 1, flatShading: true }));
+  const rock = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x55534e, roughness: 1, flatShading: true }));
   rock.position.set(x, gy + 0.32, z); rock.castShadow = rock.receiveShadow = true; scene.add(rock);
   // 石柱（正面に「須賀神社」、坂下から見える向き）
   const H = 2.7, W = 0.46;
