@@ -156,3 +156,9 @@ body:not([data-mode=play]) #mute{top:10px}
 /* おみくじ画面：結果の札・文と「石段へ」ボタンの間をあける */
 #kujiScreen .kujilines{margin:6px 0 22px}
 @media (max-height:600px){#kujiScreen .kujilines{margin:4px 0 14px}}
+/* Web 版だけの Google Play へのリンク */
+.playlink{display:inline-flex;align-items:center;gap:8px;margin:12px 0 2px;padding:8px 18px;border-radius:999px;background:rgba(10,10,20,.72);border:1px solid rgba(255,255,255,.55);color:#fff;font-size:14px;text-decoration:none;letter-spacing:.04em}
+.playlink svg{width:16px;height:16px;color:#7ee0a0}
+.playlink:hover{background:rgba(30,30,50,.85)}
+.playlink.hidden{display:none}
+@media (max-height:600px){.playlink{margin:6px 0 0;padding:5px 14px;font-size:12px}}

@@ -1313,6 +1313,7 @@ document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { setL
 // アプリ版はタイトル画面にバージョンを出す（どのビルドが入っているか分かるように）
 if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
 // EU など同意が必要な地域では、タイトル画面から広告の同意内容を変更できるようにする
+if (!NATIVE) $('playLink').classList.remove('hidden'); // Web 版だけ Google Play へのリンクを出す（アプリの中には出さない）
 Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').classList.remove('hidden'); });
 $('adPrivacyLink').addEventListener('click', e => { e.preventDefault(); Ads.showPrivacyOptions(); });
 
