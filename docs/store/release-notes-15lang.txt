@@ -1,0 +1,75 @@
+<ja-JP>
+15言語に対応しました！
+・日本語・英語・スペイン語・ポルトガル語・ドイツ語・フランス語・イタリア語・韓国語・中国語（繁体字）・インドネシア語・ロシア語・ベトナム語・トルコ語・タイ語・アラビア語
+・タイトル画面の言語メニューでいつでも切り替えられます
+</ja-JP>
+<en-US>
+Now in 15 languages!
+・Play in English, Japanese, Spanish, Portuguese, German, French, Italian, Korean, Traditional Chinese, Indonesian, Russian, Vietnamese, Turkish, Thai and Arabic
+・Switch anytime from the language menu on the title screen
+</en-US>
+<es-ES>
+¡Ahora en 15 idiomas!
+・Juega en español y otros 14 idiomas
+・Cambia el idioma cuando quieras desde el menú de la pantalla de título
+</es-ES>
+<pt-BR>
+Agora em 15 idiomas!
+・Jogue em português e em mais 14 idiomas
+・Troque o idioma a qualquer momento no menu da tela inicial
+</pt-BR>
+<de-DE>
+Jetzt in 15 Sprachen!
+・Spiele auf Deutsch und in 14 weiteren Sprachen
+・Sprache jederzeit über das Menü auf dem Titelbildschirm wechseln
+</de-DE>
+<fr-FR>
+Désormais en 15 langues !
+・Jouez en français et dans 14 autres langues
+・Changez de langue à tout moment depuis le menu de l'écran titre
+</fr-FR>
+<it-IT>
+Ora in 15 lingue!
+・Gioca in italiano e in altre 14 lingue
+・Cambia lingua quando vuoi dal menu della schermata iniziale
+</it-IT>
+<ko-KR>
+이제 15개 언어를 지원합니다!
+・한국어 외 14개 언어로 플레이 가능
+・타이틀 화면의 언어 메뉴에서 언제든 변경할 수 있습니다
+</ko-KR>
+<zh-TW>
+現已支援15種語言！
+・可用繁體中文及其他14種語言遊玩
+・可隨時在標題畫面的語言選單切換
+</zh-TW>
+<id>
+Kini tersedia dalam 15 bahasa!
+・Main dalam Bahasa Indonesia dan 14 bahasa lainnya
+・Ganti bahasa kapan saja dari menu di layar judul
+</id>
+<ru-RU>
+Теперь на 15 языках!
+・Играйте на русском и ещё 14 языках
+・Язык можно сменить в меню на титульном экране
+</ru-RU>
+<vi>
+Nay đã có 15 ngôn ngữ!
+・Chơi bằng tiếng Việt và 14 ngôn ngữ khác
+・Đổi ngôn ngữ bất cứ lúc nào trong menu ở màn hình chính
+</vi>
+<tr-TR>
+Artık 15 dilde!
+・Türkçe ve 14 dilde daha oyna
+・Dili başlık ekranındaki menüden istediğin zaman değiştir
+</tr-TR>
+<th>
+รองรับ 15 ภาษาแล้ว!
+・เล่นเป็นภาษาไทยและอีก 14 ภาษา
+・เปลี่ยนภาษาได้ทุกเมื่อจากเมนูในหน้าจอเริ่มต้น
+</th>
+<ar>
+الآن بـ 15 لغة!
+・العب بالعربية و14 لغة أخرى
+・غيّر اللغة في أي وقت من قائمة شاشة البداية
+</ar>

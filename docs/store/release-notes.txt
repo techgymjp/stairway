@@ -5,7 +5,7 @@
 ・10人の運命の人、それぞれ違う攻略法
 ・朝・昼・夕・夜の景色、ときどき雨や虹も
 ・縁帳（図鑑）と結果のシェア
-・日本語 / English
+・日本語・英語など15言語に対応
 </ja-JP>
 <en-US>
 First release!
@@ -14,7 +14,7 @@ First release!
 ・10 destined loves, each with her own way to win
 ・Morning, day, evening and night, with occasional rain and rainbows
 ・Book of Fate collection and result sharing
-・English / 日本語
+・Available in 15 languages
 </en-US>
 <es-ES>
 ¡Primera versión!
@@ -23,6 +23,7 @@ First release!
 ・10 amores destinados, cada uno con su forma de ganar
 ・Mañana, día, tarde y noche, con lluvia y arcoíris de vez en cuando
 ・Libro del Destino y resultados para compartir
+・Disponible en 15 idiomas, incluido el español
 </es-ES>
 <pt-BR>
 Primeira versão!
@@ -31,6 +32,7 @@ Primeira versão!
 ・10 amores destinados, cada um com seu jeito de vencer
 ・Manhã, dia, entardecer e noite, às vezes com chuva e arco-íris
 ・Livro do Destino e resultados para compartilhar
+・Disponível em 15 idiomas, incluindo português
 </pt-BR>
 <de-DE>
 Erste Version!
@@ -39,6 +41,7 @@ Erste Version!
 ・10 Schicksalslieben, jede mit eigenem Weg zum Ziel
 ・Morgen, Tag, Abend und Nacht – manchmal mit Regen und Regenbogen
 ・Buch des Schicksals und Ergebnisse zum Teilen
+・In 15 Sprachen spielbar, auch auf Deutsch
 </de-DE>
 <fr-FR>
 Première version !
@@ -47,6 +50,7 @@ Première version !
 ・10 âmes sœurs, chacune avec sa façon de gagner
 ・Matin, jour, soir et nuit, avec parfois de la pluie et des arcs-en-ciel
 ・Livre du Destin et résultats à partager
+・Disponible en 15 langues, dont le français
 </fr-FR>
 <it-IT>
 Prima versione!
@@ -55,6 +59,7 @@ Prima versione!
 ・10 amori destinati, ognuno con il suo modo per vincere
 ・Mattina, giorno, sera e notte, a volte con pioggia e arcobaleni
 ・Libro del Destino e risultati da condividere
+・Disponibile in 15 lingue, incluso l'italiano
 </it-IT>
 <ko-KR>
 첫 출시!
@@ -63,6 +68,7 @@ Prima versione!
 ・10명의 운명의 사람, 각자 다른 공략법
 ・아침·낮·저녁·밤의 풍경, 가끔 비와 무지개도
 ・인연첩(도감)과 결과 공유
+・한국어를 포함한 15개 언어 지원
 </ko-KR>
 <zh-TW>
 首次發布！
@@ -71,6 +77,7 @@ Prima versione!
 ・10位命定之人，各有不同的攻略方法
 ・早晨、白天、黃昏、夜晚的景色，偶爾還有雨和彩虹
 ・緣帳（圖鑑）與結果分享
+・支援繁體中文等15種語言
 </zh-TW>
 <id>
 Rilis pertama!
@@ -79,6 +86,7 @@ Rilis pertama!
 ・10 cinta takdir, masing-masing dengan cara menang sendiri
 ・Pagi, siang, sore, dan malam, kadang dengan hujan dan pelangi
 ・Buku Takdir dan berbagi hasil
+・Tersedia dalam 15 bahasa, termasuk Bahasa Indonesia
 </id>
 <ru-RU>
 Первый релиз!
@@ -87,6 +95,7 @@ Rilis pertama!
 ・10 судеб, у каждой свой способ победить
 ・Утро, день, вечер и ночь, иногда дождь и радуга
 ・Книга судьбы и обмен результатами
+・15 языков, включая русский
 </ru-RU>
 <vi>
 Phát hành lần đầu!
@@ -95,6 +104,7 @@ Phát hành lần đầu!
 ・10 người định mệnh, mỗi người một cách chinh phục
 ・Sáng, trưa, chiều, tối, thỉnh thoảng có mưa và cầu vồng
 ・Sổ Duyên và chia sẻ kết quả
+・Hỗ trợ 15 ngôn ngữ, có tiếng Việt
 </vi>
 <tr-TR>
 İlk sürüm!
@@ -103,6 +113,7 @@ Phát hành lần đầu!
 ・Her birinin farklı yolu olan 10 kader aşkı
 ・Sabah, gündüz, akşam ve gece; bazen yağmur ve gökkuşağı
 ・Kader Defteri ve sonuç paylaşımı
+・Türkçe dahil 15 dilde oynanabilir
 </tr-TR>
 <th>
 เปิดตัวครั้งแรก!
@@ -111,6 +122,7 @@ Phát hành lần đầu!
 ・10 คนแห่งโชคชะตา แต่ละคนมีวิธีพิชิตใจต่างกัน
 ・เช้า กลางวัน เย็น กลางคืน บางครั้งมีฝนและรุ้งกินน้ำ
 ・สมุดแห่งพรหมลิขิตและแชร์ผลลัพธ์
+・รองรับ 15 ภาษา รวมถึงภาษาไทย
 </th>
 <ar>
 الإصدار الأول!
@@ -119,4 +131,5 @@ Phát hành lần đầu!
 ・١٠ أقدار، لكل منها طريقة مختلفة للفوز
 ・صباح ونهار ومساء وليل، مع مطر وقوس قزح أحيانًا
 ・كتاب القدر ومشاركة النتائج
+・متوفرة بـ 15 لغة، منها العربية
 </ar>
