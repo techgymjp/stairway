@@ -26,7 +26,7 @@ export const Ads = (() => {
         banner: 'ca-app-pub-3940256099942544/2435281174',
       },
       production: {
-        interstitial: '',
+        interstitial: 'ca-app-pub-6411535997477460/6001928729',
         rewarded: '',
         banner: 'ca-app-pub-6411535997477460/7454756984',
       },
