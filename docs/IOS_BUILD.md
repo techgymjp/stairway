@@ -103,7 +103,7 @@ npm run ios:open
 
 | 項目 | 入力内容 |
 | --- | --- |
-| スクリーンショット | 「Dynamic Island 搭載 iPhone（中型ディスプレイ）」の欄に、`docs/store/ios/6.3inch/` の画像を入れる。日本語版（ja-）と英語版（en-）各 4 枚。**このゲームは縦画面なので 1206 × 2622（縦向き）**。英語以外の言語では英語版を使う |
+| スクリーンショット | 「Dynamic Island 搭載 iPhone（中型ディスプレイ）」の欄に、`docs/store/ios/6.3inch/` の画像を入れる。15 言語 各 4 枚（ファイル名の頭が言語。ja-・en-・es-・pt-・de-・fr-・it-・ko-・zh-TW-・id-・ru-・vi-・tr-・th-・ar-）。**このゲームは縦画面なので 1206 × 2622（縦向き）**。言語ごとの掲載情報に、その言語の 4 枚を入れる |
 | ヘッダ・検索結果 | 「ヘッダと検索結果」タブに `docs/store/ios/appstore-header-3840x1646.png` と `appstore-search-3840x2560.png`（文字なし。App Store がアプリ名を重ねる）。ヘッダを入れたら検索結果も入れる |
 | 名前・サブタイトル・キーワード | `docs/store/ios/listing.md`（15 言語） |
 | プロモーション用テキスト・概要 | `docs/store/listing/<言語コード>.txt` の「簡単な説明」「詳しい説明」をそのまま |
