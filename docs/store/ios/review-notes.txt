@@ -1,0 +1,29 @@
+1. Purpose and audience: Stairway of Fate (運命の階段 須賀神社の奇跡) is a free, casual 3D romance action game for ages 13+. The player walks the Otokozaka stone stairs of Suga Shrine in Yotsuya, Tokyo, finds the "destined one" among the passers-by and wins her heart in a few seconds with the right moves.
+
+2. How to use: No login or account. On the title screen tap "To the Stairs" (石段へ), read the fortune slip, then tap "To the Stairs" again. Use Up / Down to walk and Action to talk; "How to Play" explains the rest. 15 languages: device language by default, changeable on the title screen.
+
+3. External services: Google AdMob (banner, interstitial and rewarded ads) with Google's consent form (UMP) and App Tracking Transparency, and the iOS share sheet. No other services, no in-app purchases, no user-generated content.
+
+4. Regional differences: None, except that the ad consent form and the "Ad settings" link appear only where required (e.g. EEA/UK).
+
+5. Regulated content / third-party material: Not a regulated industry. Characters, effects, music and sounds are original (3D characters built in code, sounds synthesized in real time). The shape of the stairs, terrain and buildings comes from Japanese government open data (GSI elevation tiles, MLIT PLATEAU 3D city models), used under their open-data terms and credited on the title screen. The only third-party code is three.js (MIT License). No real people, brands, or names or images from any film or anime. Light, all-ages romance: no sexual content or violence.
+
+6. Originality (Guideline 4.3): This app is not spam, a re-skin or a repackaged template.
+- We designed and programmed it ourselves for this app. It does not copy any other app and was not made from a template, an app generator or purchased code. Its characters, 3D scene and sounds are not used in our other apps.
+- Our other apps are different games, each with its own rules, controls and content, built separately. None can be turned into another by swapping images or text.
+- Only this game has: a 3D recreation of a real Tokyo shrine stairway; slow motion when you pass someone; 10 "destined" characters, each won by a different move pattern; a fortune slip that gives hints; time of day that follows the device clock; random rain (with umbrellas) and rainbows; a collection book.
+- Shared parts are only standard infrastructure used by many unrelated apps (Capacitor app shell, Google Mobile Ads SDK, build scripts).
+- One app, one Bundle ID: no other versions (free/paid, regional or re-skinned) and no other accounts.
+- If one of our apps seems too similar, please tell us which one; we can provide videos or source code.
+
+7. App functionality (Guideline 4.2): Not a website wrapper. All content, including the 3D city data, is bundled and playable offline (only ads and sharing need a network). Uses native iOS features (share sheet, App Tracking Transparency).
+
+8. Conditional features (Guideline 5.6): No hidden, dormant or remotely enabled features; the app behaves the same during review and downloads no code. Parts that appear only in some situations:
+- Fortune slip before each game: random; better luck shows more hints.
+- Scenery: morning, day, evening or night follows the device clock; weather is random (clear, rain, or a rainbow after rain).
+- "Try again" panel: after a heartbreak (game over), only if a rewarded ad can be shown, up to 3 times per game; it closes by itself after 6 seconds. Watching the whole ad restarts with the same character.
+- Interstitial ad: when starting a game, retrying, returning to the title or resuming from pause, only if an ad has loaded.
+- Banner ad: title, pause and results screens only, never during play.
+- "Ad settings" link: only where Google's consent form is required (e.g. EEA/UK).
+- Switching apps pauses the game.
+The app contains no debug menu, no test switches and no links to other app stores.
