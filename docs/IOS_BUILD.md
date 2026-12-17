@@ -126,7 +126,7 @@ Google の「Apple の App Store のデータ開示要件への準備」（AdMob
 - ユーザーに関連付け：しない
 - トラッキングに使用：デバイス ID と広告データは「する」
 
-**審査へのメモ（App Review に関する情報の「メモ」に貼る。約 3,900 文字で、上限の 4,000 文字に収まる。初回に「Guideline 2.1 - Information Needed」が来たら、同じ文を返信する）**
+**審査へのメモ（App Review に関する情報の「メモ」に貼る。約 3,850 文字で、上限の 4,000 文字に収まる。初回に「Guideline 2.1 - Information Needed」が来たら、同じ文を返信する）**
 
 デザインスパム（Guideline 4.3）、Web サイトを包んだだけのアプリ（4.2）、審査で見えない機能（5.6）への先回りの説明を入れてあります。
 
@@ -147,7 +147,7 @@ Google の「Apple の App Store のデータ開示要件への準備」（AdMob
 - Only this game has: a 3D recreation of a real Tokyo shrine stairway; slow motion when you pass someone; 10 "destined" characters, each won by a different move pattern; a fortune slip that gives hints; time of day that follows the device clock; random rain (with umbrellas) and rainbows; a collection book.
 - Shared parts are only standard infrastructure used by many unrelated apps (Capacitor app shell, Google Mobile Ads SDK, build scripts).
 - One app, one Bundle ID: no other versions (free/paid, regional or re-skinned) and no other accounts.
-- If one of our apps seems too similar, please tell us which one; we can provide videos or source code.
+- If one of our apps seems too similar, please tell us which one.
 
 7. App functionality (Guideline 4.2): Not a website wrapper. All content, including the 3D city data, is bundled and playable offline (only ads and sharing need a network). Uses native iOS features (share sheet, App Tracking Transparency).
 
