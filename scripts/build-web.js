@@ -5,7 +5,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'www');
 fs.rmSync(out, { recursive: true, force: true });
-const items = ['index.html', 'howto.html', 'style.css', 'main.js', 'chars.js', 'audio.js', 'i18n.js', 'ads.js', 'lib', 'data'];
+const items = ['index.html', 'howto.html', 'style.css', 'main.js', 'chars.js', 'audio.js', 'i18n.js', 'ads.js', 'locales', 'lib', 'data'];
 for (const item of items) {
   const src = path.join(root, item);
   if (!fs.existsSync(src)) throw new Error(`${item} not found`);

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Sky } from './lib/Sky.js';
 import { makePerson, animPerson, setExpression, setCelLight } from './chars.js';
 import { initAudio, toggleMute, isMuted, setMood, setSlowmo, setNight, setRain, sfx, suspendAudio, resumeAudio, preloadAudio } from './audio.js';
-import { t, fd, lang, applyI18n, setLang } from './i18n.js';
+import { t, fd, lang, applyI18n, setLang, LANGS } from './i18n.js';
 import { Ads } from './ads.js';
 
 const $ = id => document.getElementById(id);
@@ -1171,7 +1171,7 @@ function beginWalk() {
   $('kujiScreen').classList.add('hidden');
   ['hud', 'pads', 'pauseBtn'].forEach(id => $(id).classList.remove('hidden'));
   G.mode = 'play'; syncBanner();
-  hud(); const hh = clockHour(); toast(`${t('toast.place')}<br><small>${timeLabel(hh)}${WX.kind === 'clear' ? '' : '・' + t('wx.' + WX.kind)}　${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
+  hud(); const hh = clockHour(); toast(`${t('toast.place')}<br><small>${timeLabel(hh)}${WX.kind === 'clear' ? '' : t('sep.wx') + t('wx.' + WX.kind)}${t('sep.time')}${Math.floor(hh)}:${String(Math.floor(hh % 1 * 60)).padStart(2, '0')}</small>`, 2200);
 }
 function toTitle() {
   G.mode = 'title'; $('gameover').classList.add('hidden'); document.body.classList.remove('over');
@@ -1309,7 +1309,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // 言語の切り替え（タイトル画面）
-document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { setLang(b.dataset.lang); showBest(); drawMute(); }; });
+{ // 言語メニュー（15 言語）
+  const sel = $('langSel');
+  for (const [code, label] of LANGS) { const o = document.createElement('option'); o.value = code; o.textContent = label; sel.appendChild(o); }
+  sel.value = lang;
+  sel.onchange = async () => { await setLang(sel.value); showBest(); drawMute(); };
+}
 // アプリ版はタイトル画面にバージョンを出す（どのビルドが入っているか分かるように）
 if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
 // EU など同意が必要な地域では、タイトル画面から広告の同意内容を変更できるようにする

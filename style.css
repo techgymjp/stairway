@@ -78,9 +78,10 @@ body.over #app canvas{filter:grayscale(.8) brightness(.72)}
 /* ---- 言語・英語表示 ---- */
 #pads button i{font-style:normal}
 .langs{position:absolute;top:14px;left:14px;display:flex;gap:6px}
-.langs button{font-family:inherit;font-size:13px;color:#ddd;background:rgba(10,10,20,.45);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:4px 12px;cursor:pointer}
-.langs button.on{color:#fff;border-color:#ffcf6b;background:rgba(210,58,74,.55)}
-body.en .ja-only,body:not(.en) .en-only{display:none}
+.langs select{font-family:inherit;font-size:13px;color:#fff;background:rgba(10,10,20,.55);border:1px solid rgba(255,207,107,.7);border-radius:14px;padding:4px 10px;cursor:pointer;max-width:170px}
+.langs select option{color:#000;background:#fff}
+body.en .ja-only,body:not(.en) .en-only,body.other .en-only,.x-only{display:none}
+body.other .x-only{display:block}
 body.en h1{letter-spacing:.04em}
 body.en h1 small{letter-spacing:.12em}
 body.en .kuji{writing-mode:horizontal-tb;font-size:26px;letter-spacing:.04em;min-height:0;padding:16px 26px}
@@ -162,3 +163,6 @@ body:not([data-mode=play]) #mute{top:10px}
 .playlink:hover{background:rgba(30,30,50,.85)}
 .playlink.hidden{display:none}
 @media (max-height:600px){.playlink{margin:6px 0 0;padding:5px 14px;font-size:12px}}
+/* アラビア語（右から左） */
+[dir=rtl] .howto main{text-align:right}
+[dir=rtl] #pads{direction:ltr} /* 操作ボタンの左右は全言語で同じにする */

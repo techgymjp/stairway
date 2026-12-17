@@ -1,7 +1,31 @@
-// 日本語 / 英語の切り替え。端末の言語で初期値を決め、タイトル画面のボタンで変更できる（localStorage に保存）
+// 15 言語の切り替え。端末の言語で初期値を決め、タイトル画面の言語メニューで変更できる（localStorage に保存）
+// 日本語・英語はこのファイル、そのほかの言語は locales/<コード>.js（選ばれたときだけ読み込む）
+export const LANGS = [
+  ['ja', '日本語'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['fr', 'Français'],
+  ['it', 'Italiano'], ['ko', '한국어'], ['zh-TW', '繁體中文'], ['id', 'Bahasa Indonesia'], ['ru', 'Русский'],
+  ['vi', 'Tiếng Việt'], ['tr', 'Türkçe'], ['th', 'ไทย'], ['ar', 'العربية'],
+];
+const CODES = LANGS.map(l => l[0]);
 const KEY = 'stairway_lang';
 const saved = (() => { try { return localStorage.getItem(KEY); } catch (e) { return null; } })();
-export let lang = saved === 'ja' || saved === 'en' ? saved : ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en');
+// 端末の言語 → 対応する言語（中国語はすべて繁体字、インドネシア語の古いコード in も）
+function detect() {
+  for (const raw of navigator.languages || [navigator.language || 'en']) {
+    const l = (raw || '').toLowerCase();
+    if (l.startsWith('zh')) return 'zh-TW';
+    if (l.startsWith('in')) return 'id';
+    const base = l.split('-')[0];
+    if (CODES.includes(base)) return base;
+  }
+  return 'en';
+}
+export let lang = CODES.includes(saved) ? saved : detect();
+const PACKS = {};
+async function loadPack(l) {
+  if (l === 'ja' || l === 'en' || PACKS[l]) return;
+  try { PACKS[l] = (await import(`./locales/${l}.js`)).default; } catch (e) { console.warn('locale load failed', l, e); }
+}
+await loadPack(lang);
 
 const DICT = {
   ja: {
@@ -38,7 +62,7 @@ const DICT = {
     'hud.searchMission': '石段を行き交う人の中に、運命の人がいる。',
     'hud.left': '残り {s}秒',
     'toast.place': '須賀神社　男坂',
-    'title.play': 'Android版を Google Play で入手', 'tod.morning': '朝', 'tod.day': '昼', 'tod.evening': '夕方', 'tod.night': '夜', 'wx.rain': '雨', 'wx.rainbow': '雨上がり',
+    'sep.wx': '・', 'sep.time': '　', 'title.play': 'Android版を Google Play で入手', 'tod.morning': '朝', 'tod.day': '昼', 'tod.evening': '夕方', 'tod.night': '夜', 'wx.rain': '雨', 'wx.rainbow': '雨上がり',
     'miss.default': '…伝わらなかったみたい',
     'miss.far': '遠すぎて気づいてもらえない',
     'miss.timing': 'タイミングが違ったみたい',
@@ -101,7 +125,7 @@ const DICT = {
     'hud.searchMission': 'Among the people on the stairs is the one meant for you.',
     'hud.left': '{s}s left',
     'toast.place': 'Suga Shrine — Otokozaka',
-    'title.play': 'Get it on Google Play (Android)', 'tod.morning': 'Morning', 'tod.day': 'Day', 'tod.evening': 'Evening', 'tod.night': 'Night', 'wx.rain': 'Rain', 'wx.rainbow': 'After the rain',
+    'sep.wx': ' · ', 'sep.time': '  ', 'title.play': 'Get it on Google Play (Android)', 'tod.morning': 'Morning', 'tod.day': 'Day', 'tod.evening': 'Evening', 'tod.night': 'Night', 'wx.rain': 'Rain', 'wx.rainbow': 'After the rain',
     'miss.default': "…It didn't reach her.",
     'miss.far': "Too far away — she didn't notice.",
     'miss.timing': 'Wrong timing…',
@@ -147,17 +171,28 @@ const FATED_EN = {
 };
 
 export function t(key, vars) {
-  let s = (DICT[lang] && DICT[lang][key]) ?? DICT.ja[key] ?? key;
+  const pack = PACKS[lang];
+  let s = (DICT[lang] && DICT[lang][key]) ?? (pack && pack.dict[key]) ?? (lang === 'ja' ? null : DICT.en[key]) ?? DICT.ja[key] ?? key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
   return s;
 }
 // 運命の女の子の設定（name / clue / hint / how）を今の言語で
-export function fd(f, field) { return lang === 'en' && FATED_EN[f.id] ? FATED_EN[f.id][field] : f[field]; }
+export function fd(f, field) {
+  if (lang === 'ja') return f[field];
+  const pack = PACKS[lang], v = pack && pack.fated[f.id] && pack.fated[f.id][field];
+  return v ?? (FATED_EN[f.id] ? FATED_EN[f.id][field] : f[field]);
+}
 
 // data-i18n（中身）・data-i18n-html（HTML）・data-i18n-href・data-i18n-aria を書き換える
 export function applyI18n(root = document) {
   document.documentElement.lang = lang;
-  document.body.classList.toggle('en', lang === 'en');
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.body.classList.toggle('en', lang !== 'ja');                    // 日本語以外（縦書きをやめる など）
+  document.body.classList.toggle('other', lang !== 'ja' && lang !== 'en'); // 日本語・英語以外（遊び方は locales の文章）
+  const hx = document.getElementById('howtoX');
+  if (hx) hx.innerHTML = PACKS[lang] ? PACKS[lang].howto : '';
+  const sel = document.getElementById('langSel');
+  if (sel) sel.value = lang;
   document.title = t('doc.title');
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
@@ -165,7 +200,9 @@ export function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   root.querySelectorAll('[data-lang]').forEach(el => el.classList.toggle('on', el.dataset.lang === lang));
 }
-export function setLang(l) {
+export async function setLang(l) {
+  if (!CODES.includes(l)) return;
+  await loadPack(l);
   lang = l;
   try { localStorage.setItem(KEY, l); } catch (e) {}
   applyI18n();
