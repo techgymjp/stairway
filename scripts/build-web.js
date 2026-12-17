@@ -1,4 +1,4 @@
-// Web 版（Vercel など）とアプリ（Android）に使うファイルを www/ にまとめる。アプリ用は --app を付ける
+// Web 版（GitHub Pages など）とアプリ（Android / iOS）に使うファイルを www/ にまとめる。アプリ用は --app を付ける
 const fs = require('fs');
 const path = require('path');
 
@@ -13,7 +13,7 @@ for (const item of items) {
 }
 // 使っていないライブラリはアプリに入れない
 fs.rmSync(path.join(out, 'lib', 'OrbitControls.js'), { force: true });
-// Google Play 用のビルドでは本番の広告を使う
+// Google Play・App Store 用のビルドでは本番の広告を使う（ADMOB_MODE=production）
 const mode = process.env.ADMOB_MODE === 'production' ? 'production' : 'test';
 fs.writeFileSync(path.join(out, 'ads-config.js'), `// ビルド時に生成\nwindow.AD_MODE = '${mode}';\n`);
 // タイトル画面に出すバージョン（CI では VERSION_NAME / VERSION_CODE を使う）
@@ -33,5 +33,22 @@ if (app) {
   };
   strip('main.js', '@web-only');
   strip('index.html', '@web-only'); // Google Play へのリンク
+  // Google Play へのリンクの文言（title.play）も、全言語の文章から取り除く
+  const dropKey = file => {
+    const f = path.join(out, file);
+    const src = fs.readFileSync(f, 'utf8');
+    const res = src.replace(/(["'])title\.play\1\s*:\s*(["'])(?:\\.|(?!\2).)*\2\s*,\s*/g, '');
+    if (res === src) throw new Error(`title.play not found in ${file}`);
+    fs.writeFileSync(f, res);
+  };
+  dropKey('i18n.js');
+  for (const f of fs.readdirSync(path.join(out, 'locales'))) dropKey(path.join('locales', f));
+  // 念のため、Web 版だけのものが残っていないか確かめる
+  for (const f of ['index.html', 'main.js', 'i18n.js', ...fs.readdirSync(path.join(out, 'locales')).map(x => 'locales/' + x)]) {
+    const txt = fs.readFileSync(path.join(out, f), 'utf8');
+    for (const bad of ['@web-only', 'play.google.com', 'Google Play', '__stairway', 'URLSearchParams']) {
+      if (txt.includes(bad)) throw new Error(`${bad} is left in ${f}`);
+    }
+  }
 }
 console.log(`built web assets into www/ (${app ? 'app' : 'web'}, ads: ${mode}, version: ${version})`);

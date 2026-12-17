@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "Escada do Destino";
+/* App Tracking Transparency の確認画面に表示する説明 */
+"NSUserTrackingUsageDescription" = "Este identificador é usado para mostrar anúncios mais relevantes para você. O jogo é gratuito graças aos anúncios.";

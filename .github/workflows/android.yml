@@ -7,6 +7,7 @@ on:
       - 'howto.html'
       - 'style.css'
       - '*.js'
+      - 'locales/**'
       - 'lib/**'
       - 'data/**'
       - 'android/**'

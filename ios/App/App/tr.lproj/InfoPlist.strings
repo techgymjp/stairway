@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "Kader Merdiveni";
+/* App Tracking Transparency の確認画面に表示する説明 */
+"NSUserTrackingUsageDescription" = "Bu tanımlayıcı, sana daha alakalı reklamlar göstermek için kullanılır. Oyun, reklamlar sayesinde ücretsizdir.";

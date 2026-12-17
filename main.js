@@ -803,8 +803,9 @@ scene.add(stars);
 const fogDay = new THREE.Color(0xc6d3e0), fogSet = new THREE.Color(0xd9a588), fogNight = new THREE.Color(0x10141f);
 const sunWarm = new THREE.Color(0xff9a50), sunWhite = new THREE.Color(0xfff4e4);
 let todNow = -1, envDirty = 0, lightsOn = 0;
-// プレイしている時刻（端末の時計）。?hour=18.5 のように指定して試せる
-const HOUR_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('hour'));
+// プレイしている時刻（端末の時計）。Web 版では ?hour=18.5 のように指定して撮影・確認ができる（アプリ用のファイルからは取り除く）
+let HOUR_OVERRIDE = NaN;
+HOUR_OVERRIDE = parseFloat(new URLSearchParams(location.search).get('hour')); // @web-only
 function clockHour() { if (!isNaN(HOUR_OVERRIDE)) return HOUR_OVERRIDE; const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
 function timeLabel(h) { return t(h >= 5 && h < 10 ? 'tod.morning' : h >= 10 && h < 16 ? 'tod.day' : h >= 16 && h < 19 ? 'tod.evening' : 'tod.night'); }
 // 時刻 → 太陽の高度・方位（東京のおおよその動き：6時に東から昇り、18時に西へ沈む）
@@ -857,7 +858,8 @@ function setTime(h) {
 /* ---------- 天気：ときどき雨、雨上がりには虹 ---------- */
 const fogRain = new THREE.Color(0x8d949c);
 const WX = { kind: 'clear', rainK: 0, wetK: 0, bowK: 0, sunElev: 30 };
-const WX_OVERRIDE = new URLSearchParams(location.search).get('weather'); // ?weather=rain / rainbow / clear で試せる
+let WX_OVERRIDE = null;
+WX_OVERRIDE = new URLSearchParams(location.search).get('weather'); // Web 版だけ ?weather=rain / rainbow / clear で試せる @web-only
 function pickWeather() {
   const r = Math.random(), day = sunAt(clockHour()).elev > 4;
   WX.kind = ['clear', 'rain', 'rainbow'].includes(WX_OVERRIDE) ? WX_OVERRIDE : r < 0.2 ? 'rain' : r < 0.35 && day ? 'rainbow' : 'clear';
@@ -1317,8 +1319,8 @@ document.addEventListener('visibilitychange', () => {
 }
 // アプリ版はタイトル画面にバージョンを出す（どのビルドが入っているか分かるように）
 if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
+if (!NATIVE) $('playLink').classList.remove('hidden'); // Web 版だけ Google Play へのリンクを出す（アプリ用のファイルからは取り除く） @web-only
 // EU など同意が必要な地域では、タイトル画面から広告の同意内容を変更できるようにする
-if (!NATIVE) $('playLink').classList.remove('hidden'); // Web 版だけ Google Play へのリンクを出す（アプリの中には出さない）
 Ads.initDone.then(() => { if (Ads.privacyOptionsRequired) $('adPrivacy').classList.remove('hidden'); });
 $('adPrivacyLink').addEventListener('click', e => { e.preventDefault(); Ads.showPrivacyOptions(); });
 

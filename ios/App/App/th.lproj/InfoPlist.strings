@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "บันไดโชคชะตา";
+/* App Tracking Transparency の確認画面に表示する説明 */
+"NSUserTrackingUsageDescription" = "ตัวระบุนี้ใช้เพื่อแสดงโฆษณาที่เกี่ยวข้องกับคุณมากขึ้น เกมนี้เล่นฟรีได้ด้วยรายได้จากโฆษณา";

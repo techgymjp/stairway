@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "La Scala del Destino";
+/* App Tracking Transparency の確認画面に表示する説明 */
+"NSUserTrackingUsageDescription" = "Questo identificativo serve a mostrarti annunci più pertinenti. Il gioco è gratuito grazie alla pubblicità.";

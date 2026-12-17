@@ -166,3 +166,16 @@ body:not([data-mode=play]) #mute{top:10px}
 /* アラビア語（右から左） */
 [dir=rtl] .howto main{text-align:right}
 [dir=rtl] #pads{direction:ltr} /* 操作ボタンの左右は全言語で同じにする */
+/* ---- iPhone のノッチ・Dynamic Island・ホームバー（セーフエリア）。ほかの端末や Web では 0 ---- */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+#hud{padding-top:calc(10px + var(--sat))}
+#mute{top:calc(72px + var(--sat))}
+body:not([data-mode=play]) #mute{top:calc(10px + var(--sat))}
+#pauseBtn{top:calc(108px + var(--sat))}
+.screen{padding-top:calc(52px + var(--sat))}
+.langs{top:calc(14px + var(--sat))}
+#pads{padding-bottom:calc(14px + var(--sab))}
+#title,#howto,#clear,#pause{padding-bottom:calc(24px + var(--banner-h, 0px) + var(--sab))}
+#subtitle{bottom:calc(11vh + 12px + var(--sab))}
+#reward{bottom:calc(11vh + 70px + var(--sab))}
+@media (orientation:portrait) and (max-width:400px){#subtitle{bottom:calc(176px + var(--sab))}}

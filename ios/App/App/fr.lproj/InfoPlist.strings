@@ -1,0 +1,4 @@
+/* ホーム画面に出るアプリ名 */
+"CFBundleDisplayName" = "L'Escalier du Destin";
+/* App Tracking Transparency の確認画面に表示する説明 */
+"NSUserTrackingUsageDescription" = "Cet identifiant sert à vous montrer des publicités plus pertinentes. Le jeu est gratuit grâce à la publicité.";
