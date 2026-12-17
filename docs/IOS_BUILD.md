@@ -22,7 +22,8 @@
    - バンドル ID：1 で登録したもの ／ SKU：`stairway`（あとから変更不可）／ ユーザアクセス：アクセス制限なし
 3. **AdMob**
    - 「アプリを追加」→ **iOS** →「ストアに掲載されていない」で登録し、**バナー・インタースティシャル・リワード**の広告ユニットを作る
-   - アプリ ID と広告ユニット ID 3 つを Claude Code に渡す（`ios/App/App/Info.plist` の `GADApplicationIdentifier` と `ads.js` の `UNITS.ios.production` に入れます。**それまでは Google のテスト用のアプリ ID が入っていて、本番の広告は出ません**）
+   - アプリ ID と広告ユニット ID 3 つを Claude Code に渡す（`ios/App/App/Info.plist` の `GADApplicationIdentifier` と `ads.js` の `UNITS.ios.production` に入れます。ID が空の種類の広告は、本番では出ません）
+   - 登録済み：アプリ ID・バナー
    - 「プライバシーとメッセージ」→「欧州の規制」のメッセージに iOS アプリも追加する
 
 ---
