@@ -4,33 +4,61 @@ Cầu Thang Định Mệnh: Tình Yêu
 [簡単な説明 / Short description]（80/80）
 Gặp người định mệnh trên bậc thang đền thật ở Tokyo và chinh phục trái tim nàng!
 
-[詳しい説明 / Full description]（1540/4000）
+[詳しい説明 / Full description]（3334/4000）
 Đâu đó trên những bậc đá này là người dành riêng cho bạn…
 
-Cầu Thang Định Mệnh là game hành động lãng mạn 3D lấy bối cảnh bậc thang Otokozaka của đền Suga ở Yotsuya, Tokyo — những bậc thang tay vịn đỏ nổi tiếng là điểm hành hương của người hâm mộ anime.
-Đi lên, đi xuống bậc thang thật và tìm ra người định mệnh giữa dòng người. Khoảnh khắc hai người lướt qua nhau, thời gian chậm lại. Bạn chỉ có vài giây để tìm ra cách chạm đến trái tim cô ấy.
+Cầu Thang Định Mệnh là game tình yêu 3D lấy bối cảnh bậc thang Otokozaka của đền Suga ở Yotsuya, Tokyo, những bậc thang tay vịn đỏ mà người hâm mộ anime biết đến như một điểm hành hương nổi tiếng.
+Đi lên, đi xuống và tìm người định mệnh giữa dòng người. Khoảnh khắc hai người lướt qua nhau, thời gian chậm lại. Bạn chỉ có vài giây để tìm ra cách chạm đến trái tim cô ấy.
 
-■ Một khoảnh khắc, một cơ hội
-・Chỉ ba nút: ▲ Lên, ▼ Xuống và ● Hành động. Chơi dễ dàng bằng một tay
-・Khi lướt qua người định mệnh, camera xoay và thời gian chậm lại
-・Dựa vào lời cô ấy làm gợi ý, tìm đúng thời điểm trước khi hết giờ
+Không có đoạn hội thoại dài, cũng không có câu trả lời để chọn. Bạn bày tỏ tình cảm bằng cách bước lên, bước xuống, chờ đợi hay quay lại. Vừa là chuyện tình lãng mạn, vừa là game hành động, chơi miễn phí, mỗi lượt chỉ vài phút.
+
+■ Bắt đầu bằng một quẻ bói
+Trước tiên, bạn rút omikuji, lá quẻ bán ở các đền Nhật Bản. Quẻ hé lộ người sắp đến, chẳng hạn cô ấy đi từ hướng nào và có đặc điểm gì. Càng may mắn, bạn càng có nhiều manh mối.
+
+■ Ba nút bấm
+• ▲ Lên
+• ▼ Xuống
+• ● Hành động
+Chơi được bằng một tay. Câu hỏi không bao giờ là bấm thế nào, mà là bấm lúc nào, hoặc có nên bấm hay không.
+
+■ Một cuộc gặp diễn ra thế nào
+1. Đọc các manh mối
+2. Đi trên bậc thang và tìm trong số người qua lại
+3. Khi lướt qua đúng người, camera xoay và thời gian chậm lại
+4. Lấy lời cô ấy làm gợi ý, tìm đúng thời điểm trước khi hết giờ
+Lướt qua người khác thì không có gì xảy ra. Nếu cả thế giới bỗng chậm lại, đó chính là cô ấy.
 
 ■ 10 người định mệnh, 10 cách chinh phục
-・Đi cạnh cô ấy, đứng chờ, nhặt món đồ cô ấy đánh rơi, đi trước một bước…
-・Mỗi người có dáng đi, số trái tim và thời gian giới hạn riêng
-・Rút quẻ omikuji trước: càng may mắn, càng nhiều manh mối
+Nhiều game hẹn hò để bạn chọn một câu nói. Ở đây bạn chọn một hành động. Đi cạnh cô ấy. Đứng yên chờ. Nhặt món đồ cô ấy đánh rơi. Đi trước một bước. Mỗi người có dáng đi, số trái tim và thời gian giới hạn riêng, nên cách thành công lần trước có thể thất bại hoàn toàn với người sau. Mỗi lần chơi, người xuất hiện lại khác.
 
-■ Otokozaka thật trong không gian 3D
-・Địa hình và phố xá tái hiện từ dữ liệu độ cao GSI và mô hình đô thị 3D PLATEAU
-・45 bậc đá, tay vịn đỏ, đèn lồng cúng và bia đá tên đền dưới chân dốc
-・Sáng, trưa, chiều, tối thay đổi theo giờ thực
-・Thỉnh thoảng trời mưa, và sau mưa có thể xuất hiện cầu vồng
+■ Gợi ý cho người đang hy vọng
+• Câu nói ngắn của cô ấy thường cho biết cô ấy muốn gì
+• Hành động sai khi ở gần sẽ mất một trái tim, nên đừng bấm loạn
+• Ghi nhớ dấu hiệu trong quẻ trước khi gặp
+• Sau khi thất tình, màn hình kết quả gợi ý nên thử gì lần tới
 
-■ Sưu tầm mọi mối duyên
-・Mỗi tình yêu thành công được lưu trong Sổ Duyên. Bạn có gặp đủ cả 10 người?
-・Chia sẻ kết quả chỉ với một chạm
-・Mỗi lượt chơi vài phút, hợp để giải trí lúc rảnh
-・Hỗ trợ 15 ngôn ngữ, có tiếng Việt
+■ Bậc thang Tokyo có thật trong không gian 3D
+• Địa hình và phố xá dựng từ dữ liệu độ cao GSI và mô hình đô thị 3D PLATEAU
+• 45 bậc đá, tay vịn đỏ, đèn lồng cúng và bia đá tên đền Suga dưới chân dốc
+• Cảnh sáng, trưa, chiều, tối thay đổi theo giờ thực của bạn
+• Thỉnh thoảng trời mưa, và sau mưa có thể xuất hiện cầu vồng
+Mở game trên đường đi làm, con dốc đang buổi sáng. Mở trên đường về, có khi đèn lồng đã sáng.
 
-Chơi miễn phí (có quảng cáo).
-Dành cho người yêu Nhật Bản, anime, game tình cảm và game giải trí nhẹ nhàng.
+■ Sổ Duyên
+Mỗi tình yêu thành công được lưu tại đây. Bạn có gặp đủ cả 10 người? Kết quả cũng chia sẻ được với bạn bè chỉ bằng một chạm.
+
+■ Nếu bạn đến thăm bậc thang thật
+Ở Nhật, khi một ngôi đền có hai lối lên, lối dốc hơn thường gọi là otokozaka, "dốc đàn ông", còn lối thoải hơn là onnazaka, "dốc phụ nữ". Đền Suga là đền trấn giữ vùng Yotsuya và nằm trong khu dân cư yên tĩnh, nên xin hãy nói khẽ và chừa lối cho người qua lại.
+
+■ Có thể bạn sẽ thích nếu
+• Bạn thích game tình yêu nhưng muốn được tự tay hành động nhiều hơn
+• Bạn đi, hoặc mơ được đi, đến những địa điểm anime ở Nhật Bản
+• Bạn yêu đền chùa, quẻ bói và Tokyo lúc hoàng hôn
+• Bạn cần một game giải trí nhẹ nhàng cho lúc nghỉ ngắn
+
+■ Lưu ý
+• Nhân vật và câu chuyện là hư cấu; đây không phải trò chơi chính thức của ngôi đền
+• Chơi miễn phí (có quảng cáo)
+• Hỗ trợ 15 ngôn ngữ, có tiếng Việt
+
+Hai người lướt qua nhau trên bậc thang. Có ai ngoảnh lại hay không là tùy ngón cái của bạn.

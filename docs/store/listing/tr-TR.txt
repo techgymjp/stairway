@@ -4,33 +4,61 @@ Kader Merdiveni: Aşk Oyunu
 [簡単な説明 / Short description]（70/80）
 Tokyo'daki gerçek bir tapınak merdiveninde kaderindeki aşkla karşılaş!
 
-[詳しい説明 / Full description]（1551/4000）
+[詳しい説明 / Full description]（3356/4000）
 Bu taş basamakların bir yerinde, sana yazılmış o kişi var…
 
-Kader Merdiveni, Tokyo'nun Yotsuya semtindeki Suga Tapınağı'nın Otokozaka merdiveninde geçen 3D romantik aksiyon oyunudur. Kırmızı korkuluklu bu basamaklar, anime hayranlarının ziyaret ettiği ünlü bir hac noktasıdır.
-Gerçek merdivende inip çık ve kalabalıkta kaderindeki aşkı bul. Birbirinizin yanından geçtiğiniz anda zaman yavaşlar. Onun kalbine ulaşacak hamleleri bulmak için yalnızca birkaç saniyen var.
+Kader Merdiveni, Tokyo'nun Yotsuya semtindeki Suga Tapınağı'nın Otokozaka merdiveninde geçen 3D bir aşk oyunu. Kırmızı korkuluklu bu basamaklar, anime hayranlarının ziyaret ettiği ünlü bir hac noktası.
+İnip çık ve kalabalıkta kaderindeki aşkı bul. Birbirinizin yanından geçtiğiniz anda zaman yavaşlar. Onun kalbine ulaşacak hamleleri bulmak için yalnızca birkaç saniyen var.
 
-■ Bir an, bir şans
-・Sadece üç tuş: ▲ Yukarı, ▼ Aşağı ve ● Aksiyon. Tek elle kolayca oyna
-・Kaderindeki aşkla karşılaştığında kamera döner ve zaman yavaşlar
-・Onun sözlerini ipucu olarak kullan, süre bitmeden doğru anı yakala
+Okunacak uzun diyaloglar, seçilecek şıklar yok. Duygularını çıkarak, inerek, bekleyerek ya da geri dönerek gösterirsin. Romantik oyunlar ile aksiyonu birleştiren bu aşk hikâyesi ücretsizdir ve turları birkaç dakika sürer.
+
+■ Her şey bir fal kâğıdıyla başlar
+Önce Japon tapınaklarında satılan fal kâğıdı omikuji'yi çekersin. Kâğıt, kimin geleceğine dair ipucu verir: hangi yönden geleceği, neye bakman gerektiği gibi. Şansın ne kadar iyiyse o kadar çok ipucu alırsın.
+
+■ Üç tuş
+• ▲ Yukarı
+• ▼ Aşağı
+• ● Aksiyon
+Tek elle oynayabilirsin. Mesele nasıl basacağın değil, ne zaman basacağın ya da basıp basmayacağındır.
+
+■ Bir karşılaşma nasıl gelişir?
+1. İpuçlarını oku
+2. Merdivende yürü, gelip geçenlerin arasında onu ara
+3. Doğru kişinin yanından geçince kamera döner, zaman yavaşlar
+4. Sözlerini ipucu say, süre bitmeden doğru anı yakala
+Başka birinin yanından geçersen hiçbir şey olmaz. Dünya ağır çekime girdiyse, işte o.
 
 ■ 10 kader aşkı, 10 farklı yol
-・Yanında yürü, onu bekle, düşürdüğünü yerden al, ondan önce varış yap…
-・Her birinin yürüyüşü, kalp sayısı ve süre sınırı farklı
-・Önce bir omikuji (fal kâğıdı) çek: şansın ne kadar iyiyse o kadar ipucu
+Aşk oyunlarının çoğunda bir cümle seçersin, burada bir hamle. Yanında yürü. Durup bekle. Düşürdüğünü yerden al. Ondan önce var. Her kadının yürüyüşü, kalp sayısı ve süre sınırı farklıdır; geçen sefer işe yarayan, bir sonrakinde hiç tutmayabilir. Kimin geleceği de her seferinde değişir.
 
-■ Gerçek Otokozaka, 3D olarak
-・Arazi ve sokaklar GSI yükseklik verileri ve PLATEAU 3D şehir modelleriyle oluşturuldu
-・45 taş basamak, kırmızı korkuluklar, adak fenerleri ve tapınağın taş yazıtı
-・Sabah, gündüz, akşam ve gece gerçek saatine göre değişir
-・Bazen yağmur yağar, yağmurdan sonra gökkuşağı çıkabilir
+■ Umutlular için ipuçları
+• Kısacık sözü çoğunlukla ne istediğini anlatır
+• Yanındayken yapılan yanlış hamle bir kalbe mal olur, tuşlara gelişigüzel basma
+• Fal kâğıdındaki işareti karşılaşmadan önce aklında tut
+• Kalbin kırılırsa sonuç ekranı bir dahaki sefere ne deneyebileceğini söyler
 
-■ Tüm bağları topla
-・Kazandığın her aşk Kader Defteri'ne kaydedilir. 10'unun da kalbini kazanabilecek misin?
-・Sonuçlarını tek dokunuşla paylaş
-・Birkaç dakikalık oyunlar, kısa molalar için ideal
-・Türkçe dahil 15 dil desteği
+■ 3D olarak gerçek bir Tokyo merdiveni
+• GSI yükseklik verileri ve PLATEAU 3D şehir modelleriyle kurulan arazi ve sokaklar
+• 45 taş basamak, kırmızı korkuluklar, adak fenerleri ve aşağıda Suga Tapınağı'nın taş yazıtı
+• Gerçek saatine göre değişen sabah, gündüz, akşam ve gece manzarası
+• Bazen yağmur yağar, ardından gökkuşağı çıkabilir
+İşe giderken açarsan yokuşta sabahtır. Eve dönerken açarsan fenerler yanmış olabilir.
 
-Ücretsiz (reklam içerir).
-Japonya, anime, romantik oyunlar ve rahat oyunları sevenler için.
+■ Kader Defterin
+Kazandığın her aşk burada saklanır. 10'uyla da tanışabilecek misin? Sonuçlarını tek dokunuşla arkadaşlarınla paylaşabilirsin.
+
+■ Gerçek merdivene gidersen
+Japonya'da bir tapınağın iki yolu varsa dik olanına çoğunlukla otokozaka, yani "erkek yokuşu", daha yumuşak olanına onnazaka, yani "kadın yokuşu" denir. Suga Tapınağı, Yotsuya'nın koruyucu tapınağıdır ve sakin bir mahallede yer alır. Lütfen sessiz ol, geçenlere yer bırak.
+
+■ Bunlar sana uyuyorsa dene
+• Aşk oyunlarını seviyor ama daha hareketli bir şey arıyorsun
+• Japonya'daki anime mekânlarını geziyor ya da gezmeyi hayal ediyorsun
+• Tapınaklardan, fallardan ve gün batımında Tokyo'dan hoşlanıyorsun
+• Kısa molalara sığan basit oyunlar istiyorsun
+
+■ Notlar
+• Karakterler ve hikâye kurgusaldır; bu, tapınağın resmî oyunu değildir
+• Ücretsiz oynanır (reklam içerir)
+• Türkçe dahil 15 dilde kullanılabilir
+
+Merdivende iki kişi yan yana geçiyor. Birinin dönüp bakması senin başparmağına bağlı.
