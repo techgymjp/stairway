@@ -47,8 +47,9 @@
 
 石段・石垣・提灯などの細部は写真をもとにした再現です。登場人物はすべてオリジナルです。
 
-GitHub Pages（`main` ブランチ / ルート）で公開しています。
-`vercel.json` で、Vercel が `npm run build` を実行して `www/` を公開するよう設定しています（Android アプリに同梱するのと同じファイルです）。
+Web 版は GitHub Pages（`main` ブランチ / ルート）で公開しています：https://techgymjp.github.io/stairway/
+ゲーム内の「結果をシェア」で共有する URL もこの Web 版です（共有文には #techgym が入ります）。
+`vercel.json` は Vercel 用の設定です（`npm run build` で `www/` を作って公開）。Google Play・AdMob に登録済みの URL が Vercel を指している場合に切れないよう、残しています。
 
 ## Android 版（Google Play 配布用）
 

@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const plugin = name => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
 // シェアするときに添える URL（Web 版のゲーム）
-const SHARE_URL = 'https://techgym.jp/column/claude-code-game-stairway/';
+const SHARE_URL = 'https://techgymjp.github.io/stairway/'; // シェアで共有する URL（Web 版のゲーム。GitHub Pages）
 applyI18n();
 const audioReady = preloadAudio(); // 地形データの読み込みと並行して、BGM・効果音のデータを作っておく
 const lerp = (a, b, t) => a + (b - a) * t;
