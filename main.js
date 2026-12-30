@@ -404,11 +404,6 @@ function buildRail(x, withLower) {
 }
 const centerRail = buildRail(0, false);
 buildRail(SW / 2 - 0.08, true);
-// 上の方は、中央と右の間にもう 1 本（現地写真どおり）
-{ const x = SW / 4, pts = railPoints(x, 0.85).filter(p => p.z <= treads[18].zf + 0.01);
-  pts.unshift(new THREE.Vector3(x, treads[18].y + 0.85, treads[18].zf));
-  for (let i = 0; i < pts.length - 1; i++) cylBetween(pts[i], pts[i + 1], 0.024, M.rail);
-  for (let z = treads[18].zf; z >= pts[pts.length - 1].z - 0.01; z -= 1.25) cylBetween(new THREE.Vector3(x, groundAt(z - 0.01), z), new THREE.Vector3(x, railYAt(pts, z), z), 0.022, M.rail); }
 buildRail(-SW / 2 + 0.08, true);
 
 /* =========================================================
